@@ -41,9 +41,9 @@ The public dataset has mentions replaced to protect the commenters. On this vers
 
 ## How it works
 
-![One comment moves through the app: slang and emoji become plain words, IndoBERT labels it Usage Process and Negative, and the result feeds the charts, the monthly trend, the summary and the reports](docs/images/how-it-works.gif)
+![A motorcyclist at a petrol station complains that he got no receipt. His comment enters the pump, slang and emoji become plain words, IndoBERT labels it Usage Process and Negative, it joins 2,999 comments sorted into five aspects, and the pump prints the report as his receipt](docs/images/how-it-works.gif)
 
-<p align="center"><sub>The comment is from the dataset. The normalised text and the scores are what the app returns for it.</sub></p>
+<p align="center"><sub>The comment, tokens, 768 numbers and scores are real. Each of the 2,999 squares is one comment with its final label. <a href="https://cdn.jsdelivr.net/gh/hziqnizm/budi95-absa@main/docs/images/how-it-works.mp4">Watch it in 1080p</a>.</sub></p>
 
 | Step | What happens | Code |
 |---|---|---|
@@ -116,7 +116,7 @@ One test runs the model on the 450 test comments and checks the scores above. It
 |---|---|
 | `app/` | The web app: `routes/` for the pages, `services/` for the logic |
 | `data/` | The comments and labels, described in [data/README.md](data/README.md) |
-| `docs/` | The annotation guideline, the demo video and the animation above |
+| `docs/` | The annotation guideline and the two videos on this page |
 | `notebooks/` | Data collection, aspect extraction, model training and the LDA stability check |
 | `results/` | Tables and charts written by the notebooks |
 | `scripts/` | Joins the scraped files into one |
