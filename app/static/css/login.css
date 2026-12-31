@@ -1,0 +1,92 @@
+/* Login page. */
+body {
+  color: var(--deep);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+}
+.login-card {
+  max-width: 400px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--deep);
+}
+.card-header { background: var(--deep); padding: 28px 32px; text-align: center; }
+.card-header i { font-size: 26px; color: var(--accent); display: block; }
+.card-title {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 16px;
+  color: #FFFFFF;
+  margin-top: 10px;
+}
+.card-subtitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 4px;
+}
+.card-body { padding: 28px 32px; }
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 11px; font-weight: 500; color: var(--deep); }
+.form-input {
+  padding: 10px 38px 10px 34px;
+  border-radius: 0;
+  color: var(--deep);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-width 0.08s, padding 0.08s;
+}
+.form-input:focus { border: 2px solid var(--deep); padding: 9px 37px 9px 33px; }
+.toggle-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  line-height: 1;
+}
+.toggle-btn:hover { color: var(--deep); }
+.error-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #FFF5F5;
+  border: 1px solid #A0522D;
+  color: #A0522D;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.error-box i { flex-shrink: 0; margin-top: 1px; }
+.btn-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px;
+  background: var(--deep);
+  color: #FFFFFF;
+  border: 1px solid var(--deep);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.btn-login:hover { background: #2D5016; }
+.card-footer { border-top: 1px solid var(--outline-soft); padding: 14px 32px; text-align: center; }

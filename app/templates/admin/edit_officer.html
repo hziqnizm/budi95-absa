@@ -1,0 +1,93 @@
+{% extends "admin/layout.html" %}
+{% block title %}Edit Officer — BUDI95 ABSA{% endblock %}
+{% block page_class %}edit-officer{% endblock %}
+
+{% block content %}
+<main class="main">
+  <div class="main-inner">
+
+    <div class="page-header">
+      <a class="back-link" href="{{ url_for('admin.officers') }}"><i class="bi bi-arrow-left"></i> Back to Officers</a>
+      <div class="page-header-top">
+        <i class="bi bi-pencil"></i>
+        <h1 class="page-title">Edit Officer</h1>
+      </div>
+      <div class="page-subtitle">{{ officer.officer_id }}</div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-header">
+        <div class="form-card-title">Edit Officer Account</div>
+      </div>
+      <div class="form-card-body">
+        <form method="POST" action="{{ url_for('admin.edit_officer', officer_db_id=officer.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          {% if error %}
+          <div class="alert-box alert-error">
+            <i class="bi bi-exclamation-triangle"></i> {{ error }}
+          </div>
+          {% endif %}
+          {% if success %}
+          <div class="alert-box alert-success">
+            <i class="bi bi-check-circle"></i> {{ success }}
+          </div>
+          {% endif %}
+
+          <div class="form-group">
+            <label class="form-label" for="officer_id">Officer ID</label>
+            <div class="input-wrap">
+              <i class="bi bi-person-badge input-icon"></i>
+              <input class="form-input" type="text" id="officer_id" name="officer_id"
+                     value="{{ officer.officer_id }}" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Account Status</label>
+            <div class="switch-row">
+              <span class="switch-label-text">Account Active</span>
+              <label class="switch">
+                <input type="checkbox" name="is_active" {% if officer.is_active %}checked{% endif %}>
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">New Password</label>
+            <div class="input-wrap">
+              <i class="bi bi-lock input-icon"></i>
+              <input class="form-input" type="password" id="password" name="password"
+                     placeholder="Leave blank to keep current" autocomplete="new-password">
+              <button type="button" class="toggle-pw bi bi-eye" data-shows="password" aria-label="Show password"></button>
+            </div>
+            <div class="form-hint">Min. 6 characters. Leave blank to keep existing password.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="confirm_password">Confirm New Password</label>
+            <div class="input-wrap">
+              <i class="bi bi-lock-fill input-icon"></i>
+              <input class="form-input" type="password" id="confirm_password" name="confirm_password"
+                     placeholder="Repeat new password" autocomplete="new-password">
+              <button type="button" class="toggle-pw bi bi-eye" data-shows="confirm_password" aria-label="Show password"></button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">
+Save Changes
+          </button>
+          <a class="btn-cancel" href="{{ url_for('admin.officers') }}">Cancel</a>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/passwords.js') }}"></script>
+{% endblock %}

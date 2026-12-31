@@ -1,0 +1,38 @@
+{# The frame of every page after login. officer.html and admin/layout.html fill in the menu. #}
+{% extends "base.html" %}
+
+{% block body %}
+<script>
+if (localStorage.getItem('sidebarCollapsed') === 'true') document.body.classList.add('sidebar-collapsed');
+</script>
+
+<aside class="sidebar">
+  <button class="sidebar-toggle" onclick="toggleSidebar()">
+    <i class="bi bi-layout-sidebar-reverse" id="sidebarToggleIcon"></i>
+    <span class="toggle-tooltip" id="toggleTooltip">Collapse sidebar</span>
+  </button>
+  <div class="sidebar-header">
+    <div class="logo"><span class="logo-text">BUDI95 ABSA</span></div>
+    <div class="logo-sub">{% block tagline %}{% endblock %}</div>
+    {% block back_link %}{% endblock %}
+  </div>
+
+  {% block menu %}{% endblock %}
+
+  <div class="options-section">
+    <div class="options-menu" id="optionsMenu">
+      <div class="options-officer-id">{{ current_user.officer_id }}</div>
+      {% block options %}{% endblock %}
+      <a href="{{ url_for('auth.logout') }}" class="options-menu-item logout-item"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+    <button class="options-btn" onclick="toggleOptionsMenu(event)">
+      {% block options_label %}{% endblock %}
+    </button>
+  </div>
+</aside>
+
+{% block content %}{% endblock %}
+
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% endblock %}

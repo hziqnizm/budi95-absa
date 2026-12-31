@@ -1,0 +1,128 @@
+{% extends "admin/layout.html" %}
+{% block title %}Model Status — BUDI95 ABSA{% endblock %}
+{% block page_class %}model-status{% endblock %}
+
+{% block content %}
+<main class="main">
+  <div class="main-inner">
+
+    <div class="page-header">
+      <h1 class="page-title">Model Status</h1>
+      <p class="page-sub">IndoBERT ABSA model and Gemini integration status</p>
+      <div class="page-divider"></div>
+    </div>
+
+    <!-- STATUS CARD -->
+    <div class="status-card">
+      {% if model_loaded %}
+        <i class="bi bi-cpu-fill status-icon online"></i>
+        <div>
+          <div class="status-label">Inference Engine</div>
+          <div class="status-value online">Model Online</div>
+          <div class="status-detail">IndoBERT ABSA loaded and ready for inference</div>
+        </div>
+      {% else %}
+        <i class="bi bi-cpu status-icon offline"></i>
+        <div>
+          <div class="status-label">Inference Engine</div>
+          <div class="status-value offline">Model Offline</div>
+          <div class="status-detail">Model not loaded — new analyses are stopped until it is available</div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- DETAILS TABLE -->
+    <div class="section-title">Model Details</div>
+    <div class="details-table">
+      <div class="details-row">
+        <div class="details-key">Model File</div>
+        <div class="details-val">{{ model_path }}</div>
+      </div>
+      <div class="details-row">
+        <div class="details-key">File Found</div>
+        <div class="details-val">{% if file_exists %}Yes{% else %}No — file missing{% endif %}</div>
+      </div>
+      <div class="details-row">
+        <div class="details-key">File Size</div>
+        <div class="details-val">{% if file_size_mb %}{{ file_size_mb }} MB{% else %}—{% endif %}</div>
+      </div>
+      <div class="details-row">
+        <div class="details-key">Model Loaded</div>
+        <div class="details-val">{% if model_loaded %}Yes{% else %}No{% endif %}</div>
+      </div>
+      <div class="details-row">
+        <div class="details-key">Base Architecture</div>
+        <div class="details-val">{{ base_architecture }}</div>
+      </div>
+      <div class="details-row">
+        <div class="details-key">Task</div>
+        <div class="details-val">Aspect-Based Sentiment Analysis (ABSA)</div>
+      </div>
+      <div class="details-row">
+        <div class="details-key">Aspects</div>
+        <div class="details-val">{{ aspects | join(', ') }}</div>
+      </div>
+      <div class="details-row">
+        <div class="details-key">Sentiments</div>
+        <div class="details-val">Negative, Neutral, Positive</div>
+      </div>
+      <div class="details-row">
+        <div class="details-key">AI Analyst</div>
+        <div class="details-val">Gemini (Google Generative AI)</div>
+      </div>
+      <div class="details-row">
+        <div class="details-key">Gemini Model</div>
+        <div class="details-val">{{ gemini_model_name }}</div>
+      </div>
+    </div>
+
+    <!-- INTEGRATION CHECKLIST -->
+    <div class="section-title">Integration Checklist</div>
+    <div class="checklist">
+      <div class="check-item">
+        <i class="bi {% if file_exists %}bi-check-circle-fill check-icon ok{% else %}bi-x-circle-fill check-icon fail{% endif %}"></i>
+        <span class="check-text">Model file exists on disk</span>
+        <span class="check-note">{{ model_path }}</span>
+      </div>
+      <div class="check-item">
+        <i class="bi {% if model_loaded %}bi-check-circle-fill check-icon ok{% else %}bi-x-circle-fill check-icon fail{% endif %}"></i>
+        <span class="check-text">ABSA model loaded into memory</span>
+        <span class="check-note">{% if model_loaded %}Ready{% else %}Not loaded{% endif %}</span>
+      </div>
+      <div class="check-item">
+        <i class="bi bi-check-circle-fill check-icon ok"></i>
+        <span class="check-text">Flask application running</span>
+        <span class="check-note">Active</span>
+      </div>
+      <div class="check-item">
+        <i class="bi bi-check-circle-fill check-icon ok"></i>
+        <span class="check-text">Database connection (SQLite)</span>
+        <span class="check-note">instance/absa.db</span>
+      </div>
+      <div class="check-item">
+        <i class="bi bi-check-circle-fill check-icon ok"></i>
+        <span class="check-text">Authentication system</span>
+        <span class="check-note">Flask-Login active</span>
+      </div>
+      <div class="check-item">
+        <i class="bi {% if gemini_configured %}bi-check-circle-fill check-icon ok{% else %}bi-x-circle-fill check-icon fail{% endif %}"></i>
+        <span class="check-text">Gemini API configured</span>
+        <span class="check-note">{% if gemini_configured %}API key present{% else %}API key missing{% endif %}</span>
+      </div>
+      <div class="check-item">
+        <i class="bi {% if gemini_configured %}bi-check-circle-fill check-icon ok{% else %}bi-dash-circle check-icon{% endif %}" {% if not gemini_configured %}style="color:#6B7280"{% endif %}></i>
+        <span class="check-text">AI Analyst model</span>
+        <span class="check-note">{% if gemini_configured %}{{ gemini_model_name }}{% else %}Not configured{% endif %}</span>
+      </div>
+    </div>
+
+    {% if not model_loaded %}
+    <div style="background:#FFF5F5;border:1px solid var(--neg);padding:14px 18px;font-family:var(--font-mono);font-size:12px;color:var(--neg);line-height:1.7;">
+      <strong>Model Not Available</strong><br>
+      Place the model files in the <code>model/</code> directory and reload this page. The server log shows the exact error.
+    </div>
+    {% endif %}
+
+  </div>
+</main>
+{% endblock %}

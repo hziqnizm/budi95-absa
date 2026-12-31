@@ -1,0 +1,68 @@
+/* Officer profile. */
+.main { min-height: 100vh; flex: 1; overflow-y: auto; }
+.main-inner { max-width: 1000px; padding: 32px 40px; }
+body.sidebar-collapsed .sidebar-text,
+body.sidebar-collapsed .logo-text,
+body.sidebar-collapsed .logo-sub,
+body.sidebar-collapsed .options-label {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.page-header { margin-bottom: 28px; }
+.page-sub { margin-top: 5px; }
+.page-divider { background: var(--deep); }
+.kpi-row { grid-template-columns: repeat(3, 1fr); }
+.filter-bar { gap: 0; margin-bottom: 16px; }
+.filter-btn {
+  width: 110px;
+  padding: 8px 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  border: 1px solid var(--deep);
+  border-right: none;
+  background: var(--surface);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: background 0.1s, color 0.1s;
+}
+.filter-btn:last-child { border-right: 1px solid var(--deep); }
+.filter-btn:hover { background: var(--surface-low); color: var(--deep); }
+.filter-btn.active { background: var(--deep); color: #FFFFFF; }
+.data-table td { vertical-align: top; }
+.analysis-link {
+  color: var(--deep);
+  text-decoration: none;
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 600;
+}
+.analysis-link:hover { text-decoration: underline; }
+.open-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: var(--deep);
+  color: #FFFFFF;
+  border: 1px solid var(--deep);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  transition: background 0.12s;
+}
+.open-btn:hover { background: #2D5016; border-color: #2D5016; }
+.empty-state { font-size: 12px; padding: 28px; }
+
+@media (max-width: 1199px) {
+  .main-inner { padding: 24px 28px; }
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

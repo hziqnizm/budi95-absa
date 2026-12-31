@@ -1,0 +1,81 @@
+{% extends "admin/layout.html" %}
+{% block title %}Add Officer — BUDI95 ABSA{% endblock %}
+{% block page_class %}add-officer{% endblock %}
+
+{% block content %}
+<main class="main">
+  <div class="main-inner">
+
+    <div class="page-header">
+      <a class="back-link" href="{{ url_for('admin.officers') }}"><i class="bi bi-arrow-left"></i> Back to Officers</a>
+      <div class="page-header-top">
+        <i class="bi bi-person-plus"></i>
+        <h1 class="page-title">Add New Officer</h1>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-header">
+        <div class="form-card-title">New Officer Account</div>
+      </div>
+      <div class="form-card-body">
+        <form method="POST" action="{{ url_for('admin.add_officer') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          {% if error %}
+          <div class="alert-box alert-error">
+            <i class="bi bi-exclamation-triangle"></i> {{ error }}
+          </div>
+          {% endif %}
+          {% if success %}
+          <div class="alert-box alert-success">
+            <i class="bi bi-check-circle"></i> {{ success }}
+          </div>
+          {% endif %}
+
+          <div class="form-group">
+            <label class="form-label" for="officer_id">Officer ID</label>
+            <div class="input-wrap">
+              <i class="bi bi-person-badge input-icon"></i>
+              <input class="form-input" type="text" id="officer_id" name="officer_id"
+                     placeholder="Enter officer ID" autocomplete="off"
+                     value="{{ request.form.get('officer_id', '') }}">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="input-wrap">
+              <i class="bi bi-lock input-icon"></i>
+              <input class="form-input" type="password" id="password" name="password"
+                     placeholder="Min. 6 characters" autocomplete="new-password">
+              <button type="button" class="toggle-pw bi bi-eye" data-shows="password" aria-label="Show password"></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="confirm_password">Confirm Password</label>
+            <div class="input-wrap">
+              <i class="bi bi-lock-fill input-icon"></i>
+              <input class="form-input" type="password" id="confirm_password" name="confirm_password"
+                     placeholder="Repeat password" autocomplete="new-password">
+              <button type="button" class="toggle-pw bi bi-eye" data-shows="confirm_password" aria-label="Show password"></button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            <i class="bi bi-person-plus"></i> Create Officer
+          </button>
+          <a class="btn-cancel" href="{{ url_for('admin.officers') }}">Cancel</a>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/passwords.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends "officer.html" %}
+{% block title %}Combined Analysis — BUDI95 ABSA{% endblock %}
+
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/combined.css') }}">{% endblock %}
+
+{% block content %}
+<main class="main">
+  <div class="main-inner">
+
+{% if insufficient_data %}
+    <div class="insufficient-state">
+      <i class="bi bi-bar-chart" style="font-size:40px; color:#C5C8BD"></i>
+      <div class="ins-title">Not Enough Data</div>
+      <div class="ins-sub">
+        You have {{ total_analyses }} analysis batch{% if total_analyses != 1 %}es{% endif %}.
+        At least 2 analyses are required to generate combined trends.
+      </div>
+      <a href="{{ url_for('analysis.dashboard') }}" class="ins-btn">
+        Go to Dashboard
+      </a>
+    </div>
+
+{% else %}
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <h1 class="page-title"><i class="bi bi-graph-up-arrow"></i> Combined Analysis</h1>
+      <p class="page-sub">Aggregated aspect and sentiment trends across all analyses</p>
+      <div class="page-divider"></div>
+    </div>
+
+{% if not monthly_data %}
+    <div class="empty-year">
+      <i class="bi bi-calendar-x" style="font-size:32px; color:#C5C8BD"></i>
+      <div>No data found.</div>
+      <div>Run analyses first.</div>
+    </div>
+
+{% else %}
+
+    <!-- TREND FILTER BAR -->
+    <div class="trend-filter-bar">
+      <span class="filter-label">FILTER PERIOD</span>
+      <div class="trend-filter-group">
+        <div class="trend-filter-item">
+          <label class="trend-filter-label">FROM</label>
+          <select id="filterFrom" class="trend-select" onchange="applyTrendFilter()">
+            {% for key, m in monthly_data.items() %}
+            <option value="{{ key }}">{{ m.month_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="trend-filter-item">
+          <label class="trend-filter-label">TO</label>
+          <select id="filterTo" class="trend-select" onchange="applyTrendFilter()">
+            {% for key, m in monthly_data.items() %}
+            <option value="{{ key }}" {% if loop.last %}selected{% endif %}>{{ m.month_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="trend-reset-btn" onclick="resetTrendFilter()">
+          <i class="bi bi-arrow-counterclockwise"></i> RESET
+        </button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: SENTIMENT TREND -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-header-left">
+          <i class="bi bi-graph-up"></i>
+          <h2 class="section-title">Sentiment Trend</h2>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-wrap" style="height:320px;"><canvas id="sentimentTrendChart"></canvas></div>
+        <div class="trend-caveat-note" id="sentimentCaveatNote"><i class="bi bi-exclamation-triangle"></i><span></span></div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: ASPECT TREND -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-header-left">
+          <i class="bi bi-graph-up"></i>
+          <h2 class="section-title">Aspect Trend</h2>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-wrap" style="height:320px;"><canvas id="aspectTrendChart"></canvas></div>
+        <div class="trend-caveat-note" id="aspectCaveatNote"><i class="bi bi-exclamation-triangle"></i><span></span></div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: MONTHLY BREAKDOWN TABLE -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-header-left">
+          <i class="bi bi-table"></i>
+          <h2 class="section-title">Monthly Breakdown</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" style="width:100%;table-layout:fixed;border-collapse:collapse">
+          <colgroup>
+            <col style="width:20%">
+            <col style="width:12%">
+            <col style="width:16%">
+            <col style="width:16%">
+            <col style="width:16%">
+            <col style="width:20%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Total</th>
+              <th>Negative %</th>
+              <th>Neutral %</th>
+              <th>Positive %</th>
+              <th>Drill-Down</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyTableBody">
+            {% for month_key, m in monthly_data.items() %}
+            <tr>
+              <td style="font-weight:600">{{ m.month_label }}</td>
+              <td>{{ m.total }}</td>
+              <td style="color:var(--neg);font-weight:700">{{ m.neg_pct }}%</td>
+              <td style="color:var(--text-muted)">{{ m.neu_pct }}%</td>
+              <td style="color:var(--pos);font-weight:700">{{ m.pos_pct }}%</td>
+              <td>
+                <a href="{{ url_for('trends.month_detail', month_key=month_key) }}" class="drill-btn"
+                   style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">
+                  <i class="bi bi-search"></i> VIEW
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="pagination" id="monthlyPagination">
+          <div class="page-info" id="monthlyPageInfo">—</div>
+          <div class="page-btns">
+            <button class="page-btn" id="monthlyPrevBtn" onclick="changeMonthlyPage(-1)">← Prev</button>
+            <button class="page-btn" id="monthlyNextBtn" onclick="changeMonthlyPage(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: AI TREND NARRATIVE -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-header-left">
+          <i class="bi bi-lightbulb"></i>
+          <h2 class="section-title">Trend Analysis</h2>
+        </div>
+        <div>
+          <button class="narrative-btn" id="narrativeBtn" onclick="generateNarrative()">
+            <i class="bi bi-stars" id="narrativeBtnIcon"></i>
+            <span id="narrativeBtnLabel">Generate Trend Analysis</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="min-height: 80px;">
+        <div class="narrative-loading" id="narrativeLoading">
+          <div class="spinner"></div>
+          <div class="narrative-loading-text" id="narrativeLoadingText">Analysing monthly trends...</div>
+        </div>
+
+        <div class="narrative-error" id="narrativeError">
+          <i class="bi bi-exclamation-triangle"></i>
+          <span id="narrativeErrorMsg"></span>
+        </div>
+
+        <div id="narrativeBody" style="display:none; white-space:pre-wrap"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: EXPORT REPORT -->
+    <div id="section-export" style="margin-top:40px">
+      <div class="section-header">
+        <div class="section-header-left">
+          <i class="bi bi-download"></i>
+          <h2 class="section-title">Export Report</h2>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div style="margin-bottom:16px;font-family:'JetBrains Mono',monospace;
+                    font-size:12px;color:#444840;line-height:1.6">
+          Download a combined analysis PDF report including trend charts and AI narrative analysis.
+          AI Trend Analysis must be generated before exporting.
+        </div>
+        <div id="exportError" style="display:none;background:#FFF5F5;border:1px solid #A0522D;
+             color:#A0522D;padding:10px 14px;margin-bottom:12px;
+             font-family:'JetBrains Mono',monospace;font-size:11px"></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button id="exportPdfBtn" onclick="exportCombinedPDF()"
+                  style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;
+                         background:#18280E;border:1px solid #18280E;color:#FFFFFF;
+                         font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+                         text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;
+                         transition:opacity 0.15s">
+            <i class="bi bi-file-earmark-pdf" id="exportBtnIcon"></i>
+            <span id="exportBtnLabel">DOWNLOAD PDF REPORT</span>
+          </button>
+          <span id="exportNote" style="font-family:'JetBrains Mono',monospace;
+                font-size:11px;color:#75786f"></span>
+        </div>
+      </div>
+    </div>
+
+{% endif %}{# end if monthly_data #}
+{% endif %}{# end if insufficient_data #}
+
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+{% if monthly_data and not insufficient_data %}
+<script type="application/json" id="pageData">{{ {"months": monthly_data, "aspects": aspects, "aspectColors": aspect_colors} | tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/combined.js') }}"></script>
+{% endif %}
+{% endblock %}

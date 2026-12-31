@@ -1,0 +1,102 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin Dashboard — BUDI95 ABSA{% endblock %}
+{% block page_class %}admin-dashboard{% endblock %}
+
+{% block content %}
+<main class="main">
+  <div class="main-inner">
+
+    <div class="page-header">
+      <div class="page-header-top">
+        <i class="bi bi-speedometer2"></i>
+        <h1 class="page-title">Admin Dashboard</h1>
+      </div>
+      <div class="page-subtitle">System overview and recent activity</div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Officers</div>
+        <div class="kpi-value">{{ total_officers }}</div>
+        <div class="kpi-sub">Active accounts</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Analyses</div>
+        <div class="kpi-value">{{ total_analyses }}</div>
+        <div class="kpi-sub">All time</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Comments Analysed</div>
+        <div class="kpi-value">{{ total_comments }}</div>
+        <div class="kpi-sub">All time</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Recent Analyses</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <colgroup>
+            <col style="width: 50%">
+            <col style="width: 15%">
+            <col style="width: 10%">
+            <col style="width: 25%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Analysis Name</th>
+              <th>Officer</th>
+              <th>Comments</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in recent_analyses %}
+            <tr>
+              <td><a class="link-cell" href="{{ url_for('analysis.results', analysis_id=a.id) }}">{{ a.name }}</a></td>
+              <td class="mono-muted">{{ a.officer_id }}</td>
+              <td>{{ a.total_comments }}</td>
+              <td class="mono-muted">{{ a.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" style="text-align:center; padding: 28px; color: var(--text-muted)">No analyses yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="table-footer">
+          <a href="{{ url_for('admin.analyses') }}">View all analyses &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Quick Actions</span>
+      </div>
+      <div class="actions-grid">
+        <div class="action-card">
+          <i class="bi bi-person-plus action-icon"></i>
+          <div>
+            <div class="action-title">Add New Officer</div>
+            <div class="action-sub">Create a new officer account with login credentials.</div>
+          </div>
+          <a class="btn-action" href="{{ url_for('admin.add_officer') }}"><i class="bi bi-person-plus"></i> Add Officer</a>
+        </div>
+        <div class="action-card">
+          <i class="bi bi-people action-icon"></i>
+          <div>
+            <div class="action-title">Manage Officers</div>
+            <div class="action-sub">View, edit, activate, or remove officer accounts.</div>
+          </div>
+          <a class="btn-action" href="{{ url_for('admin.officers') }}"><i class="bi bi-people"></i> View Officers</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+{% endblock %}

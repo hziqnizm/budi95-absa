@@ -1,0 +1,156 @@
+{% extends "officer.html" %}
+{% block title %}BUDI95 ABSA System{% endblock %}
+
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block back_link %}{% endblock %}
+
+{% block menu %}
+  <div class="sidebar-section">
+    <div class="sidebar-label"><i class="bi bi-clock-history" style="font-size:16px"></i><span class="sidebar-label-text">Analysis History</span><span class="nav-tooltip">Analysis History</span></div>
+  </div>
+
+  <div class="history-list">
+    {% for item in history %}
+    <div class="history-item" onclick="openAnalysis({{ item.id }})" data-id="{{ item.id }}">
+      <button class="edit-btn" onclick="startRename(event, {{ item.id }})" title="Rename"><i class="bi bi-pencil"></i></button>
+      <button class="delete-btn" onclick="deleteAnalysis(event, {{ item.id }})" title="Delete"><i class="bi bi-trash3"></i></button>
+      <div class="hi-name" id="hi-name-{{ item.id }}" data-name="{{ item.name }}">{{ item.name }}</div>
+      <div class="hi-meta">{{ item.created_at }}</div>
+    </div>
+    {% else %}
+    <div class="empty-history">No analyses yet.<br>Upload a file to get started.</div>
+    {% endfor %}
+  </div>
+{% endblock %}
+
+{% block content %}
+<!-- Custom Delete Confirmation Modal -->
+<div id="deleteAnalysisModal" class="delete-modal-overlay">
+  <div class="delete-modal">
+    <div class="delete-modal-header">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span>Confirm Delete</span>
+    </div>
+    <div class="delete-modal-body">
+      <p class="dm-title">Delete <span id="deleteAnalysisName">"—"</span>?</p>
+      <p class="dm-warning">This action cannot be undone. The analysis and ALL comments belonging to it will be permanently deleted from the system.</p>
+    </div>
+    <div class="delete-modal-actions">
+      <button class="delete-modal-cancel" onclick="closeDeleteAnalysisModal()">CANCEL</button>
+      <button class="delete-modal-confirm" onclick="confirmDeleteAnalysis()">DELETE ANALYSIS</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<main class="main">
+  <div class="main-inner">
+
+    <div class="page-header">
+      <h1 class="page-title" id="dashPageTitle">New Batch Analysis</h1>
+      <p class="page-sub" id="dashPageSub">Upload a CSV or Excel file containing public comments about the BUDI95 program.</p>
+      <div class="page-divider"></div>
+    </div>
+
+    <!-- TAB TOGGLE BAR -->
+    <div class="dash-tab-bar">
+      <button type="button" class="dash-tab active" id="tabNewAnalysis" onclick="switchDashTab('analysis')">
+        NEW BATCH ANALYSIS
+      </button>
+      <button type="button" class="dash-tab" id="tabScraping" onclick="switchDashTab('scraping')">
+        DATA SCRAPING
+      </button>
+    </div>
+
+    <!-- PANEL: NEW BATCH ANALYSIS -->
+    <div id="panelAnalysis" class="dash-tab-panel">
+      <div class="upload-card">
+        <div class="card-section-label"><i class="bi bi-file-earmark-arrow-up"></i> Upload Comments File</div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="analysisName">Analysis Name</label>
+            <input type="text" id="analysisName" placeholder="e.g. BUDI95 May 2025 Batch">
+          </div>
+        </div>
+
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
+          <span class="dz-icon"><i class="bi bi-file-earmark-arrow-up"></i></span>
+          <div class="dz-text">Click to browse or drag &amp; drop</div>
+          <div class="dz-hint">Supports: .csv, .xlsx, .xls — max 16MB</div>
+          <div class="dz-success" id="dzFilename">
+            <div class="dz-success-label">Selected file:</div>
+            <div class="dz-file-badge" id="dzFileBadge"></div>
+          </div>
+        </div>
+
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-text" id="statusText"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="analyseBtn" onclick="runAnalysis()" disabled>
+            <i class="bi bi-play-fill"></i> Run Analysis
+          </button>
+          <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: DATA SCRAPING -->
+    <div id="panelScraping" class="dash-tab-panel" style="display:none">
+      <div class="upload-card">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; text-transform:uppercase; color:#18280E">
+          SCRAPING CONFIGURATION
+        </div>
+
+        <label class="form-label">TIKTOK VIDEO URL</label>
+        <input type="text" id="videoUrl" placeholder="https://www.tiktok.com/..." class="form-input">
+
+        <label class="form-label" style="margin-top:16px">NUMBER OF COMMENTS TO SCRAPE</label>
+        <input type="number" id="commentsCount" value="100" min="10" max="1000" class="form-input">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#75786f; margin-top:6px">
+          Min: 10 · Max: 1,000 · Actual count may vary
+        </div>
+
+        <div style="margin-top:16px; padding:12px 14px; background:#F4F7F4; border:1px solid #C5C8BD; display:flex; gap:10px; align-items:flex-start">
+          <i class="bi bi-info-circle" style="margin-top:2px"></i>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#444840; line-height:1.6">
+            Scraping may take 30 to 90 seconds depending on comment count. The result will be downloaded as an Excel file with columns: comment, video_url, and date. After downloading, switch to the New Batch Analysis tab and upload the file to run ABSA prediction.
+          </div>
+        </div>
+
+        <div id="progressSection" style="display:none; align-items:center; gap:10px; margin-top:16px; padding:12px 14px; background:#F4F7F4; border:1px solid #C5C8BD">
+          <div class="spinner"></div>
+          <span id="progressText" style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#444840">
+            Connecting to Apify API...
+          </span>
+        </div>
+
+        <div id="errorBox" style="display:none; align-items:center; gap:8px; margin-top:16px; padding:10px 14px; background:#FFF5F5; border:1px solid #A0522D; color:#A0522D">
+          <i class="bi bi-exclamation-triangle"></i>
+          <span id="errorMsg" style="font-family:'JetBrains Mono',monospace; font-size:11px"></span>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px">
+          <button id="scrapeBtn" onclick="runScraping()" style="display:flex; align-items:center; gap:8px; padding:10px 20px; background:#AEEA7A; border:1px solid #18280E; color:#18280E; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; text-transform:uppercase; cursor:pointer">
+            <i class="bi bi-cloud-download"></i> START SCRAPING
+          </button>
+          <button onclick="clearScrapingForm()" style="padding:10px 20px; background:transparent; border:1px solid #18280E; color:#18280E; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; text-transform:uppercase; cursor:pointer">
+            CLEAR
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+<div class="hi-name-tooltip" id="historyTooltip"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

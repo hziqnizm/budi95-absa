@@ -1,0 +1,30 @@
+{% extends "sidebar.html" %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block tagline %}Administration Panel{% endblock %}
+
+{% block menu %}
+  <div class="sidebar-section"><span class="sidebar-label">MAIN MENU</span></div>
+  <nav class="sidebar-nav">
+    {% for endpoint, icon, label, active_on in [
+      ("admin.dashboard", "speedometer2", "Dashboard", ["admin.dashboard"]),
+      ("admin.officers", "people", "Officers", ["admin.officers", "admin.add_officer", "admin.edit_officer"]),
+      ("admin.analyses", "bar-chart-line", "All Analyses", ["admin.analyses"]),
+      ("admin.model_status", "cpu", "Model Status", ["admin.model_status"]),
+    ] %}
+    <a class="nav-item{% if request.endpoint in active_on %} active{% endif %}" href="{{ url_for(endpoint) }}">
+      <span class="nav-icon"><i class="bi bi-{{ icon }}"></i></span>
+      <span class="nav-label">{{ label | upper }}</span>
+      <span class="nav-tooltip">{{ label }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+{% endblock %}
+
+{% block options_label %}
+      <i class="bi bi-person-badge"></i>
+      <span class="options-label">{{ current_user.officer_id }}</span>
+{% endblock %}

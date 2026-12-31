@@ -1,0 +1,79 @@
+{% extends "officer.html" %}
+{% block title %}Profile — BUDI95 ABSA{% endblock %}
+
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">{% endblock %}
+
+{% block content %}
+<main class="main">
+  <div class="main-inner">
+
+    <div class="page-header">
+      <h1 class="page-title">Officer Profile</h1>
+      <p class="page-sub">{{ current_user.officer_id }} — analysis activity and history</p>
+      <div class="page-divider"></div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Analyses</div>
+        <div class="kpi-value">{{ total_analyses }}</div>
+        <div class="kpi-sub">All time</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">
+          {% if filter_type == 'week' %}Analyses This Week
+          {% elif filter_type == 'year' %}Analyses This Year
+          {% else %}Analyses This Month{% endif %}
+        </div>
+        <div class="kpi-value">{{ filtered_count }}</div>
+        <div class="kpi-sub">{{ filtered_comments }} comments analysed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Comments</div>
+        <div class="kpi-value">{{ total_comments }}</div>
+        <div class="kpi-sub">Across all analyses</div>
+      </div>
+    </div>
+
+    <!-- FILTER + TABLE -->
+    <div class="section-title">Analysis History</div>
+
+    <div class="filter-bar">
+      <a href="{{ url_for('analysis.profile', filter='week') }}" class="filter-btn {% if filter_type == 'week' %}active{% endif %}">This Week</a>
+      <a href="{{ url_for('analysis.profile', filter='month') }}" class="filter-btn {% if filter_type == 'month' %}active{% endif %}">This Month</a>
+      <a href="{{ url_for('analysis.profile', filter='year') }}" class="filter-btn {% if filter_type == 'year' %}active{% endif %}">This Year</a>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Analysis Name</th>
+            <th>Comments</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if analyses %}
+            {% for a in analyses %}
+            <tr>
+              <td style="color:var(--text-muted)">{{ loop.index }}</td>
+              <td><a href="{{ url_for('analysis.results', analysis_id=a.id) }}" class="analysis-link">{{ a.name }}</a></td>
+              <td>{{ a.total_comments }}</td>
+              <td>{{ a.created_at }}</td>
+              <td><a href="{{ url_for('analysis.results', analysis_id=a.id) }}" class="open-btn">OPEN</a></td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="4" class="empty-state">No analyses found.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</main>
+{% endblock %}

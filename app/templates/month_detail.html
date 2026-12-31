@@ -1,0 +1,178 @@
+{% extends "officer.html" %}
+{% block title %}{{ month_label }} — BUDI95 ABSA{% endblock %}
+
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/month_detail.css') }}">{% endblock %}
+
+{% block back_link %}
+    <a href="{{ url_for('trends.combined') }}" class="back-btn"><i class="bi bi-arrow-left"></i><span class="sidebar-text"> Back to Combined</span><span class="nav-tooltip">Back to Combined</span></a>
+{% endblock %}
+
+{% block menu %}
+  <div class="sidebar-fill"></div>
+
+  <div class="analysis-info">
+    <div class="ai-label">OFFICER</div>
+    <div class="ai-name">{{ current_user.officer_id }}</div>
+  </div>
+{% endblock %}
+
+{% block content %}
+<main class="main">
+  <div class="main-inner">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <h1 class="page-title"><i class="bi bi-calendar3"></i> {{ month_label }}</h1>
+      <p class="page-sub">
+        {{ total_all }} total comments &middot;
+        <span style="color:#A0522D">{{ neg_pct }}% negative</span> &middot;
+        <span style="color:#B8860B">{{ neu_pct }}% neutral</span> &middot;
+        <span style="color:#2D5016">{{ pos_pct }}% positive</span>
+      </p>
+      <hr style="border:none;border-top:1px solid #C5C8BD;margin:12px 0 0">
+    </div>
+
+    <!-- FILTER BAR -->
+    <form method="GET" action="{{ url_for('trends.month_detail', month_key=month_key) }}"
+          style="display:flex;align-items:center;gap:12px;padding:14px 18px;
+                 background:#FFFFFF;border:1px solid #18280E;margin-bottom:16px;flex-wrap:wrap">
+      <span class="filter-label">FILTER</span>
+
+      <select name="aspect" class="filter-select" onchange="this.form.submit()">
+        <option value="all" {% if aspect_filter=='all' %}selected{% endif %}>All Aspects</option>
+        {% for asp in ASPECTS %}
+        <option value="{{ asp }}" {% if aspect_filter==asp %}selected{% endif %}>{{ asp }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="sentiment" class="filter-select" onchange="this.form.submit()">
+        <option value="all" {% if sentiment_filter=='all' %}selected{% endif %}>All Sentiments</option>
+        {% for s in SENTIMENTS %}
+        <option value="{{ s }}" {% if sentiment_filter==s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+
+      <input type="hidden" name="page" value="1">
+
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#75786f;margin-left:4px">
+        {{ total }} of {{ total_all }} comments
+      </span>
+
+      {% if aspect_filter != 'all' or sentiment_filter != 'all' %}
+      <a href="{{ url_for('trends.month_detail', month_key=month_key) }}"
+         style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#444840;
+                text-decoration:none;border:1px solid #C5C8BD;padding:5px 10px;">
+        <i class="bi bi-arrow-counterclockwise"></i> RESET
+      </a>
+      {% endif %}
+    </form>
+
+    <!-- COMMENTS TABLE -->
+    <div class="table-wrap">
+      <table class="data-table" style="table-layout:fixed;width:100%">
+        <colgroup>
+          <col style="width:4%">
+          <col style="width:24%">
+          <col style="width:13%">
+          <col style="width:12%">
+          <col style="width:12%">
+          <col style="width:12%">
+          <col style="width:12%">
+          <col style="width:11%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>COMMENT</th>
+            <th>ASPECT</th>
+            <th>SENTIMENT</th>
+            <th>ASPECT CONFIDENCE</th>
+            <th>SENTIMENT CONFIDENCE</th>
+            <th>DATE</th>
+            <th>VIDEO</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in comments %}
+          {% set row_num = (page - 1) * per_page + loop.index %}
+          {% set asp_color = aspect_colors.get(c.aspect, '#18280E') %}
+          {% set sent_class = {
+            'Negative': 'pill-neg',
+            'Neutral': 'pill-neu',
+            'Positive': 'pill-pos'
+          }.get(c.sentiment, 'pill-neu') %}
+          <tr>
+            <td style="color:var(--text-dim);vertical-align:top">{{ row_num }}</td>
+            <td style="padding:8px 12px;vertical-align:top;overflow:hidden">
+              <div style="font-size:12px;line-height:1.5;font-family:'Plus Jakarta Sans',sans-serif;
+                          color:#181C1B;word-break:break-word">
+                {{ c.text }}
+              </div>
+            </td>
+            <td style="vertical-align:top">
+              <span style="background:{{ asp_color }}22;color:{{ asp_color }};
+                           border:1px solid {{ asp_color }};padding:2px 8px;
+                           font-family:'JetBrains Mono',monospace;font-size:10px;
+                           display:inline-flex;justify-content:center;
+                           width:100%;max-width:110px;box-sizing:border-box">
+                {{ c.aspect }}
+              </span>
+            </td>
+            <td style="vertical-align:top">
+              <span class="pill {{ sent_class }}">{{ c.sentiment }}</span>
+            </td>
+            <td class="conf-text" style="vertical-align:top">{{ c.aspect_confidence }}%</td>
+            <td class="conf-text" style="vertical-align:top">{{ c.sentiment_confidence }}%</td>
+            <td class="conf-text" style="vertical-align:top">
+              {% if c.date and c.date != '-' %}{{ c.date[:10] }}{% else %}—{% endif %}
+            </td>
+            <td style="vertical-align:top">
+              {% if c.video_url %}
+              <a href="{{ c.video_url }}" target="_blank"
+                 style="color:#2D5016;font-family:'JetBrains Mono',monospace;font-size:10px;
+                        text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">
+                <i class="bi bi-play-circle"></i> View
+              </a>
+              {% else %}
+              <span style="color:#C5C8BD;font-size:11px">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not comments %}
+          <tr>
+            <td colspan="8" style="text-align:center;color:var(--text-dim);padding:32px;
+                font-family:'JetBrains Mono',monospace;font-size:12px">
+              No comments found.
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+
+      <!-- PAGINATION -->
+      <div class="pagination">
+        <div class="page-info">
+          Page {{ page }} of {{ total_pages }} ({{ total }} comments)
+        </div>
+        <div class="page-btns">
+          {% if page > 1 %}
+          <a href="{{ url_for('trends.month_detail', month_key=month_key, page=page - 1, aspect=aspect_filter, sentiment=sentiment_filter) }}"
+             class="page-btn">← Prev</a>
+          {% else %}
+          <span class="page-btn" style="opacity:0.3;cursor:not-allowed">← Prev</span>
+          {% endif %}
+
+          {% if page < total_pages %}
+          <a href="{{ url_for('trends.month_detail', month_key=month_key, page=page + 1, aspect=aspect_filter, sentiment=sentiment_filter) }}"
+             class="page-btn">Next →</a>
+          {% else %}
+          <span class="page-btn" style="opacity:0.3;cursor:not-allowed">Next →</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+{% endblock %}

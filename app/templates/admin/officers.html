@@ -1,0 +1,153 @@
+{% extends "admin/layout.html" %}
+{% block title %}Officer Management — BUDI95 ABSA{% endblock %}
+{% block page_class %}admin-officers{% endblock %}
+
+{% block content %}
+<main class="main">
+  <div class="main-inner">
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-header-top">
+          <i class="bi bi-people"></i>
+          <h1 class="page-title">Officer Management</h1>
+        </div>
+        <div class="page-subtitle">{{ officers | length }} officer account{% if officers | length != 1 %}s{% endif %}</div>
+      </div>
+      <a class="btn-add" href="{{ url_for('admin.add_officer') }}"><i class="bi bi-person-plus"></i> Add Officer</a>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Officer ID</th>
+            <th>Status</th>
+            <th>Analyses</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in officers %}
+          <tr>
+            <td style="color:var(--text-muted)">{{ loop.index }}</td>
+            <td>{{ o.officer_id }}</td>
+            <td>
+              <span class="status-badge {% if o.is_active %}status-active{% else %}status-inactive{% endif %}">
+                {% if o.is_active %}ACTIVE{% else %}INACTIVE{% endif %}
+              </span>
+            </td>
+            <td>{{ o.analysis_count }}</td>
+            <td style="color:var(--text-muted)">{{ o.created_at }}</td>
+            <td>
+              <div class="action-group">
+                <a class="btn-icon" href="{{ url_for('admin.edit_officer', officer_db_id=o.id) }}" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button class="btn-toggle" onclick="toggleOfficer({{ o.id }})"
+                  title="{% if o.is_active %}Deactivate{% else %}Activate{% endif %}">
+                  {% if o.is_active %}
+                    <i class="bi bi-toggle-on" style="color: var(--pos)"></i>
+                  {% else %}
+                    <i class="bi bi-toggle-off" style="color: var(--neg)"></i>
+                  {% endif %}
+                </button>
+                <button class="btn-icon btn-icon-del" data-id="{{ o.id }}" data-name="{{ o.officer_id }}" onclick="openDeleteModal(this)" title="Delete">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">No officer accounts found.</div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</main>
+
+<!-- Custom Delete Confirmation Modal -->
+<div id="deleteModal" style="
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+">
+  <div style="
+    background: #FFFFFF;
+    border: 1px solid #18280E;
+    width: min(420px, 90vw);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  ">
+    <div style="
+      background: #18280E;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    ">
+      <i class="bi bi-exclamation-triangle" style="color: #AEEA7A; font-size: 18px;"></i>
+      <span style="
+        color: #FFFFFF;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      ">Confirm Delete</span>
+    </div>
+    <div style="padding: 24px 20px 16px;">
+      <p style="font-size: 14px; color: #181C1B; margin: 0 0 6px 0; font-weight: 600;">
+        Delete officer <span id="deleteOfficerName" style="color: #A0522D;">"—"</span>?
+      </p>
+      <p style="
+        font-size: 12px;
+        color: #444840;
+        margin: 0;
+        font-family: 'JetBrains Mono', monospace;
+        line-height: 1.6;
+      ">This action cannot be undone. The officer account and ALL analyses and comments made by this officer will be permanently deleted from the system.</p>
+    </div>
+    <div style="padding: 12px 20px 20px; display: flex; justify-content: flex-end; gap: 10px;">
+      <button onclick="closeDeleteModal()" style="
+        padding: 8px 20px;
+        background: transparent;
+        border: 1px solid #C5C8BD;
+        color: #444840;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        cursor: pointer;
+      ">CANCEL</button>
+      <button onclick="confirmDelete()" style="
+        padding: 8px 20px;
+        background: #A0522D;
+        border: 1px solid #A0522D;
+        color: #FFFFFF;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        cursor: pointer;
+      ">DELETE OFFICER</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/officers.js') }}"></script>
+{% endblock %}

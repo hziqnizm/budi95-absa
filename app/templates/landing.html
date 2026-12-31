@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}BUDI95 ABSA System{% endblock %}
+
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">{% endblock %}
+
+{% block content %}
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <a href="{{ url_for('auth.landing') }}" class="nav-brand">
+    BUDI95 ABSA SYSTEM
+  </a>
+  <a href="{{ url_for('auth.login') }}" class="nav-login">LOGIN</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-inner">
+<h1 class="hero-title">BUDI95 ABSA SYSTEM</h1>
+    <p class="hero-sub">An aspect-based sentiment intelligence platform for analysing public opinion on the BUDI95 fuel subsidy programme from video TikTok comments.</p>
+    <a href="https://www.budi95.gov.my/landing" target="_blank" rel="noopener noreferrer" class="hero-cta">ABOUT BUDI95</a>
+  </div>
+</section>
+
+<!-- ── FEATURE GRID ── -->
+<div class="feature-section">
+  <div class="feature-grid">
+    <div class="feature-card">
+      <i class="bi bi-aspect-ratio"></i>
+      <div class="feature-title">Aspect Analysis</div>
+      <div class="feature-desc">Categorises public feedback into five policy aspects: {{ aspects[:-1] | join(', ') }}, and {{ aspects[-1] }}.</div>
+    </div>
+    <div class="feature-card">
+      <i class="bi bi-bar-chart-line"></i>
+      <div class="feature-title">Sentiment Classification</div>
+      <div class="feature-desc">Classifies each comment as Positive, Neutral, or Negative using a fine-tuned IndoBERT model.</div>
+    </div>
+    <div class="feature-card">
+      <i class="bi bi-file-earmark-arrow-down"></i>
+      <div class="feature-title">Export Reports</div>
+      <div class="feature-desc">Download full prediction results as structured CSV or formatted PDF reports for policy review.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

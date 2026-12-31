@@ -1,0 +1,82 @@
+{% extends "admin/layout.html" %}
+{% block title %}All Analyses — BUDI95 ABSA{% endblock %}
+{% block page_class %}admin-analyses{% endblock %}
+
+{% block content %}
+<main class="main">
+  <div class="main-inner">
+
+    <div class="page-header">
+      <div class="page-header-top">
+        <i class="bi bi-bar-chart-line"></i>
+        <h1 class="page-title">All Analyses</h1>
+      </div>
+      <div class="page-subtitle">{{ total }} total anal{% if total == 1 %}ysis{% else %}yses{% endif %} across all officers</div>
+    </div>
+
+    <form method="GET" action="{{ url_for('admin.analyses') }}">
+      <div class="filter-bar">
+        <span class="filter-label">Filter by Officer</span>
+        <select class="filter-select" name="officer" onchange="this.form.submit()">
+          <option value="all" {% if filter_officer == 'all' %}selected{% endif %}>All Officers</option>
+          {% for o in officers_list %}
+          <option value="{{ o.officer_id }}" {% if filter_officer == o.officer_id %}selected{% endif %}>{{ o.officer_id }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <colgroup>
+          <col style="width: 5%">
+          <col style="width: 45%">
+          <col style="width: 15%">
+          <col style="width: 10%">
+          <col style="width: 25%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Analysis Name</th>
+            <th>Officer</th>
+            <th>Comments</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in analyses %}
+          <tr>
+            <td class="mono-muted">{{ (page - 1) * per_page + loop.index }}</td>
+            <td><a class="link-cell" href="{{ url_for('analysis.results', analysis_id=a.id) }}">{{ a.name }}</a></td>
+            <td><span class="officer-badge">{{ a.officer_id }}</span></td>
+            <td>{{ a.total_comments }}</td>
+            <td class="mono-muted">{{ a.created_at }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5"><div class="empty-state">No analyses found.</div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if total > per_page %}
+      <div class="pagination">
+        <div class="page-info">Page {{ page }} of {{ total_pages }} ({{ total }} total)</div>
+        <div class="page-btns">
+          <a class="page-btn {% if page <= 1 %}disabled{% endif %}"
+             href="{{ url_for('admin.analyses', page=page - 1, officer=filter_officer) }}">
+            &larr; Prev
+          </a>
+          <a class="page-btn {% if page >= total_pages %}disabled{% endif %}"
+             href="{{ url_for('admin.analyses', page=page + 1, officer=filter_officer) }}">
+            Next &rarr;
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</main>
+{% endblock %}

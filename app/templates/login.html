@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Officer Login — BUDI95 ABSA{% endblock %}
+
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">{% endblock %}
+
+{% block content %}
+<div class="login-card">
+  <div class="card-header">
+    <div class="card-title">LOGIN</div>
+    <div class="card-subtitle">Government Officer &amp; Admin</div>
+  </div>
+
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      {% if error %}
+      <div class="error-box">
+        <i class="bi bi-exclamation-triangle"></i>
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label class="form-label" for="officer_id">OFFICER ID</label>
+        <div class="input-wrap">
+          <i class="bi bi-person-badge input-icon"></i>
+          <input class="form-input" type="text" id="officer_id" name="officer_id"
+                 placeholder="Enter your officer ID" autocomplete="username">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">PASSWORD</label>
+        <div class="input-wrap">
+          <i class="bi bi-lock input-icon"></i>
+          <input class="form-input" type="password" id="password" name="password"
+                 placeholder="Enter your password" autocomplete="current-password">
+          <button type="button" class="toggle-btn bi bi-eye" data-shows="password" aria-label="Show password"></button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-login">
+        LOGIN <i class="bi bi-arrow-right"></i>
+      </button>
+
+    </form>
+  </div>
+
+  <div class="card-footer">
+    <a href="{{ url_for('auth.landing') }}" class="back-link">
+      <i class="bi bi-arrow-left"></i> Return to Landing
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/passwords.js') }}"></script>
+{% endblock %}

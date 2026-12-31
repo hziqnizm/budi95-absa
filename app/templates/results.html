@@ -1,0 +1,315 @@
+{% extends "officer.html" %}
+{% block title %}{{ analysis.name }} — BUDI95 ABSA{% endblock %}
+
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">{% endblock %}
+
+{% block menu %}
+  <nav class="sidebar-nav">
+    {% for name, icon, label in [
+      ("summary", "grid-1x2", "Summary"),
+      ("aspect-analysis", "bar-chart-line", "Aspect Analysis"),
+      ("key-findings", "lightbulb", "Key Findings"),
+      ("predictions", "table", "Predictions Table"),
+      ("export", "download", "Export Report"),
+    ] %}
+    <div class="nav-item" id="nav-{{ name }}" onclick="scrollToSection('{{ name }}')">
+      <span class="nav-icon"><i class="bi bi-{{ icon }}"></i></span>
+      <span class="nav-label">{{ label | upper }}</span>
+      <span class="nav-tooltip">{{ label }}</span>
+    </div>
+    {% endfor %}
+  </nav>
+
+  <div class="analysis-info">
+    <div class="ai-label">Current Analysis</div>
+    <div class="ai-name">{{ analysis.name }}</div>
+    <div class="ai-meta">{{ created_at }}</div>
+  </div>
+{% endblock %}
+
+{% block content %}
+{% set s = summary %}
+{% set sc = s.get('sentiment_counts', {}) %}
+{% set sp = s.get('sentiment_pct', {}) %}
+{% set asent = s.get('aspect_sentiment', {}) %}
+<main class="main">
+  <div class="main-inner">
+
+    <!-- ── KPI ROW ── -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Comments</div>
+        <div class="kpi-value">{{ s.get('total', 0) }}</div>
+        <div class="kpi-sub">{{ analysis.program }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Negative Sentiment</div>
+        <div class="kpi-value kpi-neg">{{ sp.get('Negative', 0) }}%</div>
+        <div class="kpi-sub">{{ sc.get('Negative', 0) }} comments</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Positive Sentiment</div>
+        <div class="kpi-value kpi-pos">{{ sp.get('Positive', 0) }}%</div>
+        <div class="kpi-sub">{{ sc.get('Positive', 0) }} comments</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Most Negative Aspect</div>
+        <div class="kpi-value kpi-asp">{{ s.get('most_negative_aspect', '—') }}</div>
+        <div class="kpi-sub">Highest issue volume</div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 1: SUMMARY ── -->
+    <div id="section-summary" style="padding-top: 24px">
+      <div class="section-header">
+        <div class="section-header-left">
+          <i class="bi bi-grid-1x2"></i>
+          <h2 class="section-title">Summary</h2>
+        </div>
+        <div class="section-header-right"></div>
+      </div>
+
+      {% set sentiment_bar_defs = [
+        ('Negative', 'sb-neg', '#A0522D'),
+        ('Neutral',  'sb-neu', '#B8860B'),
+        ('Positive', 'sb-pos', '#2D5016'),
+      ] %}
+      <div class="section-title">Sentiment Overview</div>
+      <div class="sentiment-bar-wrap">
+        <div class="sentiment-bar">
+          {% for label, cls, color in sentiment_bar_defs %}
+          {% set count = sc.get(label, 0) %}
+          {% set pct = sp.get(label, 0) %}
+          {% if count > 0 %}
+          <div class="{{ cls }}" style="width: {{ pct }}%"
+               title="{{ label }} {{ '%.1f'|format(pct) }}% ({{ count }})">
+            {%- if pct >= 8 -%}
+            {{ '%.1f'|format(pct) }}%
+            {%- endif -%}
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+        <div class="sb-legend">
+          {% for label, cls, color in sentiment_bar_defs %}
+          <span><i class="bi bi-square-fill" style="color:{{ color }}"></i> {{ label }} {{ '%.1f'|format(sp.get(label, 0)) }}% ({{ sc.get(label, 0) }})</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 2: ASPECT ANALYSIS ── -->
+    <div id="section-aspect-analysis" style="padding-top: 24px">
+      <div class="section-header">
+        <div class="section-header-left">
+          <i class="bi bi-bar-chart-line"></i>
+          <h2 class="section-title">Aspect Analysis</h2>
+        </div>
+        <div class="section-header-right">
+          <div class="aspect-filter-bar" style="margin-bottom: 0">
+            <span class="filter-label">Filter</span>
+            <button class="asp-filter-btn active" data-aspect="all" onclick="filterAspect(this.dataset.aspect)">ALL</button>
+            {% for asp in aspects %}
+            <button class="asp-filter-btn" data-aspect="{{ asp }}" onclick="filterAspect(this.dataset.aspect)">{{ asp.upper() }}</button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Aspect-Based Sentiment Breakdown</div>
+        <div class="chart-card">
+          <div class="chart-title">Sentiment per Aspect</div>
+          <div class="chart-wrap"><canvas id="stackedChart"></canvas></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Cross-Tabulation</div>
+        <div class="table-wrap">
+          <table class="crosstab">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Negative</th>
+                <th>Neutral</th>
+                <th>Positive</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for asp in aspects %}
+              {% set row = asent.get(asp, {}) %}
+              
+              {% set col = aspect_colors.get(asp, '#3573B8') %}
+              <tr class="crosstab-row" data-aspect="{{ asp }}">
+                <td>
+                  <span class="asp-badge" style="background:{{ col }}22;color:{{ col }};border:1px solid {{ col }}">{{ asp }}</span>
+                </td>
+                <td><span class="pill pill-neg">{{ row.get('Negative', 0) }}</span></td>
+                <td><span class="pill pill-neu">{{ row.get('Neutral', 0) }}</span></td>
+                <td><span class="pill pill-pos">{{ row.get('Positive', 0) }}</span></td>
+                <td style="color:var(--text-muted)">{{ s.get('aspect_counts', {}).get(asp, 0) }}</td>
+              </tr>
+              {% endfor %}
+              <tr class="crosstab-row crosstab-total-row" data-aspect="all-only">
+                <td style="font-weight:700">Total</td>
+                <td><span class="pill pill-neg" style="font-weight:700">{{ sc.get('Negative', 0) }}</span></td>
+                <td><span class="pill pill-neu" style="font-weight:700">{{ sc.get('Neutral', 0) }}</span></td>
+                <td><span class="pill pill-pos" style="font-weight:700">{{ sc.get('Positive', 0) }}</span></td>
+                <td style="font-weight:700">{{ sc.get('Negative', 0) + sc.get('Neutral', 0) + sc.get('Positive', 0) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 3: KEY FINDINGS ── -->
+    <div id="section-key-findings" style="padding-top: 24px">
+      <div class="section-header" id="kf-section-header">
+        <div class="section-header-left">
+          <i class="bi bi-lightbulb"></i>
+          <h2 class="section-title">Key Findings</h2>
+        </div>
+        <div class="section-header-right">
+          <button class="kf-generate-btn {% if ai_analysis %}has-analysis{% endif %}" id="kfGenerateBtn"
+                  onclick="generateAIAnalysis()">
+            <i class="bi bi-stars" id="kfBtnIcon"></i>
+            <span id="kfBtnLabel">
+              {% if ai_analysis %}REGENERATE ANALYSIS{% else %}GENERATE AI ANALYSIS{% endif %}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading state -->
+      <div class="kf-loading" id="kfLoading" style="display:none">
+        <div class="kf-loading-inner">
+          <div class="kf-spinner"></div>
+          <div class="kf-loading-text">
+            <div class="kf-loading-title">Generating AI Analysis</div>
+            <div class="kf-loading-sub" id="kfLoadingSub">
+              Sending predictions to Gemini...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error state -->
+      <div class="kf-error" id="kfError" style="display:none">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div class="kf-error-text">
+          <div class="kf-error-title">Generation Failed</div>
+          <div class="kf-error-msg" id="kfErrorMsg">
+            Gemini is currently unavailable. Please try again later.
+          </div>
+        </div>
+      </div>
+
+      <!-- Analysis content area -->
+      <div id="aiAnalysisBody"
+           style="white-space: pre-wrap; display:none">{{ ai_analysis or '' }}</div>
+
+      <!-- Fallback -->
+      <div class="ai-unavailable" id="kfFallback"{% if ai_analysis %} style="display:none"{% endif %}>
+        <i class="bi bi-exclamation-circle" style="font-size:28px; color:#75786f"></i>
+        <div class="ai-unavailable-title">AI Analysis Not Available</div>
+        <div class="ai-unavailable-sub">
+          Gemini was unavailable when this analysis was run.
+          Click "Generate AI Analysis" above to try again.
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- ── SECTION 4: PREDICTIONS TABLE ── -->
+    <div id="section-predictions" style="padding-top: 24px">
+      <div class="section-header">
+        <div class="section-header-left">
+          <i class="bi bi-table"></i>
+          <h2 class="section-title">Predictions Table</h2>
+        </div>
+        <div class="section-header-right"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">All Predictions</div>
+        <div class="filter-bar">
+          <select class="filter-select" id="filterAspect" onchange="loadComments(1)">
+            <option value="all">All Aspects</option>
+            {% for asp in aspects %}
+            <option value="{{ asp }}">{{ asp }}</option>
+            {% endfor %}
+          </select>
+          <select class="filter-select" id="filterSentiment" onchange="loadComments(1)">
+            <option value="all">All Sentiments</option>
+            <option value="Negative">Negative</option>
+            <option value="Neutral">Neutral</option>
+            <option value="Positive">Positive</option>
+          </select>
+          <span class="record-count" id="tableCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Comment</th>
+                <th>Aspect</th>
+                <th>Sentiment</th>
+                <th>Aspect Confidence</th>
+                <th>Sentiment Confidence</th>
+                <th>Video</th>
+              </tr>
+            </thead>
+            <tbody id="commentsBody">
+              <tr><td colspan="7" class="table-message">Loading...</td></tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <div class="page-info" id="pageInfo">—</div>
+            <div class="page-btns">
+              <button class="page-btn" id="prevBtn" onclick="loadComments(currentPage-1)">← Prev</button>
+              <button class="page-btn" id="nextBtn" onclick="loadComments(currentPage+1)">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 5: EXPORT REPORT ── -->
+    <div id="section-export" style="padding-top: 24px">
+      <div class="section-header">
+        <div class="section-header-left">
+          <i class="bi bi-download"></i>
+          <h2 class="section-title">Export Report</h2>
+        </div>
+        <div class="section-header-right"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">Download Report</div>
+        <div class="export-card">
+          <div class="export-desc">Download the full analysis results in your preferred format.</div>
+          <div class="export-row">
+            <a class="btn btn-csv" href="{{ url_for('analysis.export_csv', analysis_id=analysis.id) }}"><i class="bi bi-filetype-csv"></i> Download CSV</a>
+            <a class="btn btn-pdf" href="{{ url_for('analysis.export_pdf', analysis_id=analysis.id) }}"><i class="bi bi-file-earmark-pdf"></i> Download PDF Report</a>
+          </div>
+          <div class="export-details">
+            <strong>CSV</strong> — Full prediction table with all {{ s.get('total',0) }} comments, aspect labels, sentiment labels, and confidence scores.<br><br>
+            <strong>PDF</strong> — Formatted report with summary statistics, aspect breakdown, and the AI key findings.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToSection('summary')" title="Back to top" style="display:none">
+  <i class="bi bi-arrow-up"></i>
+</button>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="pageData">{{ {"analysisId": analysis.id, "summary": summary, "aspects": aspects, "aspectColors": aspect_colors} | tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% endblock %}

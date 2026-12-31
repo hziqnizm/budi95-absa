@@ -1,0 +1,27 @@
+{% extends "sidebar.html" %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/officer.css') }}">
+{% block page_css %}{% endblock %}
+{% endblock %}
+
+{% block tagline %}Public Aspect-Based Sentiment Analysis System{% endblock %}
+
+{% block back_link %}
+    <a href="{{ url_for('analysis.dashboard') }}" class="back-btn"><i class="bi bi-arrow-left"></i><span class="sidebar-text"> Back to Home</span><span class="nav-tooltip">Back to Home</span></a>
+{% endblock %}
+
+{% block menu %}
+  <div class="sidebar-fill"></div>
+{% endblock %}
+
+{% block options %}
+      <a href="{{ url_for('analysis.profile') }}" class="options-menu-item"><i class="bi bi-person-circle"></i> Profile</a>
+      <a href="{{ url_for('trends.combined') }}" class="options-menu-item"><i class="bi bi-graph-up-arrow"></i> Combined Analysis</a>
+      <div class="options-menu-divider"></div>
+{% endblock %}
+
+{% block options_label %}
+      <i class="bi bi-gear"></i>
+      <span class="options-label">Options</span>
+{% endblock %}
