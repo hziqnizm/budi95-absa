@@ -41,19 +41,17 @@ The public dataset has mentions replaced to protect the commenters. On this vers
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[CSV or Excel file] --> C[Normalise text]
-    B[TikTok scraper] --> A
-    C --> D[IndoBERT]
-    D --> E[(SQLite)]
-    E --> F[Results and filters]
-    E --> G[Monthly trend]
-    E --> H[CSV and PDF reports]
-    E -.-> I[Gemini summary]
-    I -.-> F
-    I -.-> H
-```
+![One comment moves through the app: slang and emoji become plain words, IndoBERT labels it Usage Process and Negative, and the result feeds the charts, the monthly trend, the summary and the reports](docs/images/how-it-works.gif)
+
+<p align="center"><sub>The comment is from the dataset. The normalised text and the scores are what the app returns for it.</sub></p>
+
+| Step | What happens | Code |
+|---|---|---|
+| Read | Take the comments from a CSV or Excel file, or collect them from a TikTok link | [`upload.py`](app/services/upload.py), [`scraper.py`](app/services/scraper.py) |
+| Normalise | Expand slang and turn emoji into words, the same way as in training | [`preprocessing.py`](app/services/preprocessing.py) |
+| Label | Give each comment one aspect and one sentiment, with a confidence score | [`inference.py`](app/services/inference.py) |
+| Save | Store the comments and their labels in SQLite | [`pipeline.py`](app/services/pipeline.py) |
+| Show | Draw the charts and the monthly trend, add an optional Gemini summary, and write the CSV and PDF files | [`trends.py`](app/services/trends.py), [`narrative.py`](app/services/narrative.py), [`reports/`](app/services/reports) |
 
 The app uses Flask, SQLAlchemy, PyTorch, Transformers, Chart.js and ReportLab.
 
@@ -78,6 +76,8 @@ On macOS and Linux, activate with `source .venv/bin/activate`.
 ```
 hf download hziqnizm/budi95-indobert-absa --local-dir model
 ```
+
+If it answers with `429 Too Many Requests`, run `hf auth login` and try again, or download the files from the Files tab on Hugging Face into `model/`.
 
 **3. Create the settings file**
 
@@ -116,7 +116,7 @@ One test runs the model on the 450 test comments and checks the scores above. It
 |---|---|
 | `app/` | The web app: `routes/` for the pages, `services/` for the logic |
 | `data/` | The comments and labels, described in [data/README.md](data/README.md) |
-| `docs/` | The annotation guideline and the demo video |
+| `docs/` | The annotation guideline, the demo video and the animation above |
 | `notebooks/` | Data collection, aspect extraction, model training and the LDA stability check |
 | `results/` | Tables and charts written by the notebooks |
 | `scripts/` | Joins the scraped files into one |
