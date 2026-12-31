@@ -1,0 +1,43 @@
+Model,Task,Class,precision,recall,f1-score,support
+mBERT,Aspect,Adequacy,0.7248,0.7248,0.7248,109.0
+mBERT,Aspect,Eligibility,0.8152,0.7075,0.7576,106.0
+mBERT,Aspect,General,0.4921,0.6596,0.5636,47.0
+mBERT,Aspect,Government Trust,0.8264,0.7299,0.7752,137.0
+mBERT,Aspect,Usage Process,0.6,0.7647,0.6724,51.0
+mBERT,Aspect,accuracy,0.72,0.72,0.72,0.72
+mBERT,Aspect,macro avg,0.6917,0.7173,0.6987,450.0
+mBERT,Aspect,weighted avg,0.7386,0.72,0.7251,450.0
+mBERT,Sentiment,Negative,0.8978,0.6645,0.7637,304.0
+mBERT,Sentiment,Neutral,0.489,0.7739,0.5993,115.0
+mBERT,Sentiment,Positive,0.4419,0.6129,0.5135,31.0
+mBERT,Sentiment,accuracy,0.6889,0.6889,0.6889,0.6889
+mBERT,Sentiment,macro avg,0.6095,0.6838,0.6255,450.0
+mBERT,Sentiment,weighted avg,0.7619,0.6889,0.7045,450.0
+XLM-RoBERTa,Aspect,Adequacy,0.7885,0.7523,0.77,109.0
+XLM-RoBERTa,Aspect,Eligibility,0.7459,0.8585,0.7982,106.0
+XLM-RoBERTa,Aspect,General,0.6,0.7021,0.6471,47.0
+XLM-RoBERTa,Aspect,Government Trust,0.8559,0.6934,0.7661,137.0
+XLM-RoBERTa,Aspect,Usage Process,0.6552,0.7451,0.6972,51.0
+XLM-RoBERTa,Aspect,accuracy,0.7533,0.7533,0.7533,0.7533
+XLM-RoBERTa,Aspect,macro avg,0.7291,0.7503,0.7357,450.0
+XLM-RoBERTa,Aspect,weighted avg,0.7642,0.7533,0.7544,450.0
+XLM-RoBERTa,Sentiment,Negative,0.8294,0.6875,0.7518,304.0
+XLM-RoBERTa,Sentiment,Neutral,0.4747,0.6522,0.5495,115.0
+XLM-RoBERTa,Sentiment,Positive,0.475,0.6129,0.5352,31.0
+XLM-RoBERTa,Sentiment,accuracy,0.6733,0.6733,0.6733,0.6733
+XLM-RoBERTa,Sentiment,macro avg,0.593,0.6509,0.6122,450.0
+XLM-RoBERTa,Sentiment,weighted avg,0.7143,0.6733,0.6852,450.0
+IndoBERT,Aspect,Adequacy,0.744,0.8532,0.7949,109.0
+IndoBERT,Aspect,Eligibility,0.8602,0.7547,0.804,106.0
+IndoBERT,Aspect,General,0.614,0.7447,0.6731,47.0
+IndoBERT,Aspect,Government Trust,0.825,0.7226,0.7704,137.0
+IndoBERT,Aspect,Usage Process,0.6364,0.6863,0.6604,51.0
+IndoBERT,Aspect,accuracy,0.76,0.76,0.76,0.76
+IndoBERT,Aspect,macro avg,0.7359,0.7523,0.7406,450.0
+IndoBERT,Aspect,weighted avg,0.7703,0.76,0.7616,450.0
+IndoBERT,Sentiment,Negative,0.8794,0.7434,0.8057,304.0
+IndoBERT,Sentiment,Neutral,0.5337,0.7565,0.6259,115.0
+IndoBERT,Sentiment,Positive,0.6333,0.6129,0.623,31.0
+IndoBERT,Sentiment,accuracy,0.7378,0.7378,0.7378,0.7378
+IndoBERT,Sentiment,macro avg,0.6822,0.7043,0.6849,450.0
+IndoBERT,Sentiment,weighted avg,0.7741,0.7378,0.7472,450.0

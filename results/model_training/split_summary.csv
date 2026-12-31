@@ -1,0 +1,16 @@
+Split,Aspect,Negative,Neutral,Positive
+Test,Adequacy,79,21,9
+Test,Eligibility,58,42,6
+Test,General,18,28,1
+Test,Government Trust,122,2,13
+Test,Usage Process,27,22,2
+Train,Adequacy,368,100,44
+Train,Eligibility,272,198,26
+Train,General,83,131,5
+Train,Government Trust,568,8,61
+Train,Usage Process,128,101,7
+Validation,Adequacy,79,22,9
+Validation,Eligibility,58,42,6
+Validation,General,18,28,1
+Validation,Government Trust,122,2,13
+Validation,Usage Process,27,21,1

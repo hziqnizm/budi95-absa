@@ -1,0 +1,648 @@
+===============================================================================
+ANNOTATION GUIDELINE MANUAL
+Aspect-Based Sentiment Annotation of BUDI95 TikTok Comments
+===============================================================================
+
+Study    : Public Aspect-Based Sentiment Analysis of Government Programs in
+           Malaysia Using Social Media Data
+Author   : Muhamad Haziq Nizam Bin Hasnizam
+Corpus   : 2,999 labeled TikTok comments on the BUDI95 fuel subsidy program
+Schema   : 5 aspect categories, 3 sentiment polarities
+Status   : Final, incorporating the aspect framework refinement described in
+           Section 4.2.2 of the thesis
+
+This manual is the expanded reference version of Table 4.5 in the thesis.
+Table 4.5 presents the eleven guidelines in summary form. This document states
+the same rules in full, adds inclusion and exclusion criteria for every
+category, and provides worked examples drawn from the labeled corpus itself.
+Every example in this document is a real comment with its final assigned label.
+
+A mapping between the rule identifiers used here and the eleven numbered
+guidelines in Table 4.5 is provided in Part 11.
+
+
+===============================================================================
+PART 1: SCOPE AND UNIT OF ANNOTATION
+===============================================================================
+
+1.1 Unit of annotation
+
+The unit of annotation is a single TikTok comment. Replies are treated as
+independent comments. Each comment receives exactly one aspect category label
+and exactly one sentiment polarity label. Multi-label assignment is not used.
+
+1.2 Why single-label
+
+TikTok comments are short and typically raise one concern. Where more than one
+concern appears, the dominant aspect rule (R-A1) resolves the assignment. This
+keeps the labeling consistent and matches the dual-head classification
+architecture used in the model, where each head produces one prediction.
+
+1.3 What the sentiment label measures
+
+The sentiment label records the attitude expressed toward the aspect of the
+BUDI95 program identified by the aspect label. It does not record the emotional
+tone of the comment in isolation, and it does not record the annotator's
+agreement with the comment.
+
+This distinction matters. A comment may be worded cheerfully while expressing
+dissatisfaction, or worded harshly while expressing support for a requirement.
+The label follows the attitude toward the program, not the surface tone.
+
+
+===============================================================================
+PART 2: ASPECT CATEGORY DEFINITIONS
+===============================================================================
+
+The five categories are Eligibility, Usage Process, Adequacy, Government Trust,
+and General.
+
+Four of these were defined through domain analysis of the BUDI95 program before
+labeling began. The fifth, Government Trust, was introduced after the Aspect
+Term Extraction results showed that the General category was internally
+heterogeneous and contained a large distinct cluster of government-directed
+commentary. See Section 4.2.2 of the thesis.
+
+-------------------------------------------------------------------------------
+2.1 ELIGIBILITY
+-------------------------------------------------------------------------------
+
+Core question: WHO qualifies for the subsidy.
+
+INCLUDE
+  - Driving licence as a condition of eligibility
+  - Outstanding traffic summonses as a barrier to eligibility
+  - Citizenship, MyKad, and the exclusion of foreign nationals
+  - Whether e-hailing, part-time, courier and delivery drivers qualify
+  - Quota conditions expressed as qualifying criteria, for example the
+    mileage threshold required for the higher e-hailing quota
+  - Whether family members may use another person's entitlement
+  - Documents or verification required to establish eligibility
+  - Vehicle type or vehicle ownership as a qualifying condition
+  - Regional coverage, for example whether Sabah and Sarawak are included
+
+EXCLUDE
+  - The mechanics of redeeming the subsidy once eligible (see Usage Process)
+  - The monetary value of the subsidy once received (see Adequacy)
+
+VERIFIED EXAMPLES
+  id 30    "masalah nya saya takde lesen"                  Negative
+  id 5     "almak sya ada saman"                           Negative
+  id 87    "guna ic bini pun tak blh ke?"                  Neutral
+  id 29    "kalau ada lesen kereta xde lesen motor.
+            bawa motor g isi myk. x dpt la harga tu?"      Neutral
+  id 288   "limousine tak ada ke...cari makan juga"        Negative
+  id 2927  "adik ad abang.. abang ad kakak, mak ad bapak
+            bapak ad mak pun x bole ke.."                  Negative
+  id 2035  "Selamat subsidi petrol negara. Selama ni warga
+            asing untong beli petrol dgn harga subsidi"    Positive
+  id 922   "nasib lulus test jpj hritu"                    Positive
+
+-------------------------------------------------------------------------------
+2.2 USAGE PROCESS
+-------------------------------------------------------------------------------
+
+Core question: HOW the subsidy is redeemed in practice.
+
+INCLUDE
+  - The eligibility-checking process, portals, and applications
+  - Presenting MyKad or a licence at the pump or counter
+  - System downtime, transaction failures, and portal errors
+  - Queues, waiting time, and congestion at petrol stations
+  - Purchasing fuel in containers, for boats, lawnmowers, generators,
+    farm equipment, and chainsaws
+  - Distance to the nearest station and physical access to the pump
+  - Confusion about instructions on how the process works
+  - Enforcement activity observed at stations
+
+EXCLUDE
+  - Whether the person is entitled to redeem at all (see Eligibility)
+  - The price paid or the size of the quota (see Adequacy)
+
+VERIFIED EXAMPLES
+  id 74    "tapi tadi saya isi minyak kt she'll tak boleh
+            guna card, mesti cash"                         Negative
+  id 12    "Klu Kereta kehabisan minyak dlm perjlanan
+            bgaimna??"                                     Neutral
+  id 120   "may beli petrol untuk mesin rumput bagaimana?"  Neutral
+  id 32    "Aku guna minyak petrol ini buat cuci enjin..
+            Sbb aku ada bengkel motor"                     Neutral
+  id 1030  "tipu je lbh ... buat apps tp x blh nk summit"   Negative
+  id 939   "sekali sistem down seminggu....byr la harga
+            rm2.60 perliter"                               Negative
+  id 1534  "makin jem lah pam minyak"                       Negative
+  id 1351  "kenapa arahan yg mengelirukan rakyat pening
+            ka MCM ne"                                     Negative
+
+-------------------------------------------------------------------------------
+2.3 ADEQUACY
+-------------------------------------------------------------------------------
+
+Core question: WHETHER the value or quantity of the subsidy is sufficient.
+
+INCLUDE
+  - The size of the price reduction and comparisons of fuel prices
+  - The monthly litre quota and whether it is enough
+  - Whether the saving is worth the effort
+  - Financial impact on the household or on a particular group
+  - Statements that the quota is more than enough for the commenter
+  - Predictions that the quota or subsidy will be reduced or withdrawn
+
+EXCLUDE
+  - Conditions that must be met to receive the subsidy (see Eligibility)
+  - Complaints about the redemption mechanism (see Usage Process)
+  - Accusations directed at the government rather than at the value of the
+    subsidy (see Government Trust)
+
+VERIFIED EXAMPLES
+  id 14    "xada beza pn 2.5sen 1.99 sen"                   Negative
+  id 11    "hahhaa rm 1 jimat"                              Negative
+  id 44    "kapal terbang 300liter cukup tak"               Negative
+  id 2400  "Dh level 800 liter tu dah kire t20 pnya income"  Negative
+  id 1271  "naya org2 kg yg kaih pg mkn pg kaih ptng mkn
+            ptng... yg berduit tk terasa sgt"               Negative
+  id 566   "Aku tiap hari bubuh pun masih ada baki 60liter"  Neutral
+  id 983   "2.60 je pun.. xheran"                           Neutral
+  id 1261  "Ok la tu dari takde kan"                        Positive
+  id 451   "terima kasih madani full tank rm70 sekarang
+            isi rm60 je tank dah full"                      Positive
+
+-------------------------------------------------------------------------------
+2.4 GOVERNMENT TRUST
+-------------------------------------------------------------------------------
+
+Core question: WHETHER the government behind the program is trusted.
+
+This category was introduced following the Aspect Term Extraction results.
+Topic 4 of the LDA model, with leading keywords rakyat, kerajaan, pmx, madani
+and pru, formed 26.2 percent of the corpus and contained no reference to fuel
+price, quota, licence or the refuelling process.
+
+INCLUDE
+  - Criticism or praise of the government, the administration, or the
+    Prime Minister in connection with the program
+  - References to elections, voting, and political parties
+  - Claims that official statements were reversed after public pressure,
+    commonly expressed as "spin" or "U-turn"
+  - Accusations of deception, hidden agendas, or profiteering by the government
+  - Criticism of laws or regulations where no specific programme requirement
+    is named (see R-A3)
+  - Mockery of political supporters, for example the term "walaun"
+  - Criticism of government agencies such as JPJ, JPN, and MOF in their
+    role as authorities rather than as part of the redemption process
+
+EXCLUDE
+  - Comments where a government body is mentioned only in passing while the
+    substance concerns a programme feature (apply R-A1)
+  - Comments about other commenters or about the video creator (see General)
+
+VERIFIED EXAMPLES
+  id 48    "Kerajaan paling tak boleh pakai dlm sejarah
+            malaysia"                                      Negative
+  id 54    "tukar kerajaan..tu je jlan terbaik"             Negative
+  id 100   "Oiii tak sabar ni PRU yang akan datang"         Negative
+  id 987   "simpang dihadapan Sila U-turn."                 Negative
+  id 309   "Aku di zmn spin"                                Negative
+  id 2153  "hari tu siape ckp. buat group whatup sekali
+            pengarah jpj. menteri dan lain2"                Negative
+  id 1385  "alhamdulilah terbaik PMX kerajaan madani"       Positive
+  id 170   "Rasanya baru beberapa bulan...kalau setahun??
+            Tahniah pmx...perkara yg betul kita sokong"     Positive
+
+-------------------------------------------------------------------------------
+2.5 GENERAL
+-------------------------------------------------------------------------------
+
+Core question: none. This is the residual category.
+
+General is assigned only when the comment carries no identifiable target
+related to any specific feature of the program and no identifiable stance
+toward the government.
+
+INCLUDE
+  - Off-topic remarks and tagging of other users
+  - Jokes and emotional reactions with no stated target
+  - Everyday remarks about fuel that refer to no BUDI95 feature
+  - General expressions of gratitude or prayer with no programme reference
+  - Comments whose target is the video creator, a public figure, or another
+    commenter (see R-A4)
+
+EXCLUDE
+  - Political commentary of any kind. Before the refinement described in
+    Section 4.2.2, such comments were placed here. They now belong to
+    Government Trust.
+
+VERIFIED EXAMPLES
+  id 437   "ha ha ha"                                       Neutral
+  id 18    "tidak UTK kak Iffa raziah"                      Neutral
+  id 31    "Alhamdulillah. Terimakasih Allah kerana
+            Malaysia diberikan keamanan."                   Neutral
+  id 13    "aku sorang je ke tak pernah pakai minyak kuning,
+            aku pakai hijau dari dulu"                      Neutral
+  id 2883  "Nice Diana Danielle tq"                          Neutral
+  id 1379  "Macam kena paksa je bang"                        Neutral
+  id 943   "Aku tak paham apa yg netizen ni semua tak
+            paham. Korg tak reti mengira ke?"               Neutral
+  id 260   "Apa pun rakyat sekarg masih sengsara susah"      Negative
+
+
+===============================================================================
+PART 3: ASPECT DECISION RULES
+===============================================================================
+
+-------------------------------------------------------------------------------
+R-A1  DOMINANT ASPECT RULE
+-------------------------------------------------------------------------------
+Where a comment touches on more than one aspect, assign the aspect that is most
+prominently discussed. Prominence is judged by which concern the comment is
+actually about, not by which words appear first or most often.
+
+WORKED EXAMPLE
+  id 133  "Terkesannya kami di srwk yg terok. Bagi lh tmpoh hinga jenuari ke
+           febuary, ni tk, time perlukn duit hujung tahun harus lunaskn saman.
+           Klau mntri tkpe, cash pn diorg bolh byr, rkyat? Kna mnbung dulu."
+
+  The comment contains a jab at ministers, which points toward Government
+  Trust. Its substance, however, is a request for more time to settle
+  outstanding summonses so that eligibility can be restored. The ministerial
+  remark is supporting rhetoric, not the subject.
+
+  ASSIGNED: Eligibility, Negative
+
+CONTRASTING EXAMPLE
+  id 2696 "rakyat tengah susah... banjir lagi... dop mintak duit suh bayar
+           saman...... makin lama makin menyusahkan Rakyat"
+
+  This comment also mentions summonses, but only as one item in a broader list
+  of grievances against the government.
+
+  ASSIGNED: Government Trust, Negative
+
+-------------------------------------------------------------------------------
+R-A2  IMPLICIT TARGET RULE
+-------------------------------------------------------------------------------
+A comment may be assigned to Government Trust even when the government is not
+named, provided the target is unambiguous from context. Sarcasm about policy
+reversals, deception, or leadership is treated as government-directed.
+
+VERIFIED EXAMPLES
+  id 836   "mcm bese u ten" (U-turn)                        Government Trust
+  id 987   "simpang dihadapan Sila U-turn."                 Government Trust
+  id 1201  "Bincang la dulu dalam group whatsapp"           Government Trust
+  id 1443  "ya Allah lindungilah kami rakyat yang
+            teraniaya ni"                                   Government Trust
+
+LIMIT OF THIS RULE
+  The word "rakyat" alone is not sufficient. A comment that laments hardship
+  without attributing it to any party remains General.
+
+  id 260   "Apa pun rakyat sekarg masih sengsara susah"     General, Negative
+
+  The contrast with id 1443 is the word "teraniaya", which implies an agent
+  causing the hardship. id 260 contains no such implication.
+
+-------------------------------------------------------------------------------
+R-A3  CRITICISM OF LAWS AND REGULATIONS
+-------------------------------------------------------------------------------
+Criticism of laws or regulations in general terms, where no specific programme
+requirement is named, is assigned to Government Trust, since laws are made by
+the government.
+
+Where a specific requirement is named, such as the licence or the summons
+condition, the comment is assigned to Eligibility instead.
+
+VERIFIED EXAMPLES
+  id 554   "ni undang undang mana dia org pakai ni"         Government Trust
+  id 621   "undang undang bodoh"                            Government Trust
+  id 894   "makin teruk je undang sekarang ni makin tak
+            masuk akal"                                     Government Trust
+  id 1439  "MCM tak ikhlas jer nak bagi subsidi MCM
+            MCM syarat"                                     Eligibility
+
+-------------------------------------------------------------------------------
+R-A4  TARGET OUTSIDE THE PROGRAM
+-------------------------------------------------------------------------------
+Where the target of a comment is the video creator, a public figure appearing
+in the video, or another commenter, the comment is assigned to General
+regardless of how strongly worded it is.
+
+VERIFIED EXAMPLES
+  id 2883  "Nice Diana Danielle tq"                          General
+  id 1379  "Macam kena paksa je bang"                        General
+  id 1656  "asal la tak jumpa org yg btl ii jujur,
+            semua muka dibayar"                              General
+  id 1189  "kang datanglah komen spesis terpaling tak
+            pernah cukup..."                                 General
+
+  Note that id 1656 accuses the interviewee of being paid and id 1189 mocks
+  other commenters. Both are strongly worded, yet neither expresses a stance
+  toward the program, so both are General.
+
+-------------------------------------------------------------------------------
+R-A5  ELIGIBILITY VERSUS USAGE PROCESS
+-------------------------------------------------------------------------------
+This is the most frequently confused pair. The test is a single question.
+
+  Does the comment concern whether the person is ENTITLED?   -> Eligibility
+  Does the comment concern how the entitlement is CLAIMED?   -> Usage Process
+
+Comments about using another person's MyKad are Eligibility, not Usage Process,
+because the question raised is who may use the entitlement, even though the act
+described is the act of refuelling.
+
+VERIFIED EXAMPLES
+  id 87    "guna ic bini pun tak blh ke?"                    Eligibility
+  id 2925  "hah sudah maaf mak abah kite bukan satu family"  Eligibility
+  id 1030  "tipu je lbh ... buat apps tp x blh nk summit"    Usage Process
+  id 840   "nk isi minyak mesin rumput PON payah la"         Usage Process
+
+
+===============================================================================
+PART 4: SENTIMENT POLARITY DEFINITIONS
+===============================================================================
+
+4.1 NEGATIVE
+Assigned where the comment expresses dissatisfaction, complaint, criticism,
+rejection, distrust, or mockery directed at the aspect identified.
+
+4.2 NEUTRAL
+Assigned where the comment states a fact, asks a genuine question, gives or
+requests information, expresses indifference, or carries no identifiable
+attitude toward the program.
+
+4.3 POSITIVE
+Assigned only where the comment expresses genuine support, praise, approval, or
+satisfaction directed at the aspect identified.
+
+
+===============================================================================
+PART 5: SENTIMENT DECISION RULES
+===============================================================================
+
+-------------------------------------------------------------------------------
+R-S1  SARCASM IS LABELED BY INTENDED MEANING
+-------------------------------------------------------------------------------
+Sarcastic praise is Negative. The surface wording is disregarded.
+
+VERIFIED EXAMPLES
+  id 309   "Aku di zmn spin"                                 Negative
+  id 987   "simpang dihadapan Sila U-turn."                  Negative
+  id 11    "hahhaa rm 1 jimat"                               Negative
+  id 1023  "master plan .... dah minyak seminggu sekali
+            naik harga"                                      Negative
+
+-------------------------------------------------------------------------------
+R-S2  INDIRECT DISSATISFACTION IS STILL NEGATIVE
+-------------------------------------------------------------------------------
+A comment need not contain an explicit complaint to be Negative. Anticipation
+of an election, calls for a change of government, and predictions that the
+subsidy will be withdrawn all express dissatisfaction indirectly.
+
+VERIFIED EXAMPLES
+  id 100   "Oiii tak sabar ni PRU yang akan datang"          Negative
+  id 54    "tukar kerajaan..tu je jlan terbaik"              Negative
+
+-------------------------------------------------------------------------------
+R-S3  POSITIVE REQUIRES GENUINE APPROVAL
+-------------------------------------------------------------------------------
+Positive is not assigned to indifference, to conditional hope, to requests, or
+to mockery of critics. None of these express approval.
+
+VERIFIED EXAMPLES OF WHAT IS NOT POSITIVE
+  id 983   "2.60 je pun.. xheran"                            Neutral
+  id 1214  "tak miskin pun beza beberapa sen"                Neutral
+  id 2049  "mycard laku la lepas ni"                         Neutral
+
+VERIFIED EXAMPLES OF WHAT IS POSITIVE
+  id 1261  "Ok la tu dari takde kan"                         Positive
+  id 451   "terima kasih madani full tank rm70 sekarang
+            isi rm60 je tank dah full"                       Positive
+  id 1385  "alhamdulilah terbaik PMX kerajaan madani"        Positive
+
+-------------------------------------------------------------------------------
+R-S4  QUESTIONS ARE NOT AUTOMATICALLY NEUTRAL
+-------------------------------------------------------------------------------
+A genuine request for information is Neutral. A rhetorical question, or a
+question that carries an implied complaint, is Negative.
+
+VERIFIED EXAMPLES
+  id 87    "guna ic bini pun tak blh ke?"                    Neutral
+  id 120   "may beli petrol untuk mesin rumput bagaimana?"   Neutral
+  id 1779  "apa kaitan saman dgn budi95..... pelik sungguh"  Negative
+  id 2927  "adik ad abang.. abang ad kakak... pun x bole
+            ke.."                                            Negative
+
+-------------------------------------------------------------------------------
+R-S5  SHORT COMMENTS ARE NOT DEFAULTED TO NEUTRAL
+-------------------------------------------------------------------------------
+Brevity is not a reason to assign Neutral. A short comment containing a clear
+complaint or a clear expression of praise receives the corresponding polarity.
+
+VERIFIED EXAMPLES
+  id 30    "masalah nya saya takde lesen"                    Negative
+  id 1534  "makin jem lah pam minyak"                        Negative
+  id 1398  "bolehla dripada tak ada"                         Positive
+
+-------------------------------------------------------------------------------
+R-S6  PRAISE FOR OPPOSITION FIGURES IS NEGATIVE
+-------------------------------------------------------------------------------
+Under the Government Trust category, praise directed at opposition figures or
+parties, or nostalgia for a previous administration, is labeled Negative. Such
+comments express rejection of the government responsible for the program, which
+is the entity the aspect measures.
+
+This rule is applied only within the Government Trust category.
+
+VERIFIED EXAMPLES
+  id 1032  "love you Najib Razak"                            Negative
+  id 2820  "Najib boss ku"                                   Negative
+  id 784   "Masalah camni akan selesai jika PAS memerintah
+            keseluruhan negara. Jangan takut untuk undi PAS" Negative
+  id 864   "terima kasih kepada Rafizi Ramli formula
+            dialah skrg ini"                                 Negative
+
+-------------------------------------------------------------------------------
+R-S7  TARGET OUTSIDE THE PROGRAM IS NEUTRAL
+-------------------------------------------------------------------------------
+Where R-A4 applies and the comment has been assigned to General because its
+target is the video creator, a public figure, or another commenter, the
+sentiment is Neutral. No attitude toward the program has been expressed.
+
+This rule prevents praise of a video creator from being counted as public
+approval of BUDI95, and prevents mockery of another commenter from being
+counted as public dissatisfaction with BUDI95.
+
+VERIFIED EXAMPLES
+  id 2883  "Nice Diana Danielle tq"                          Neutral
+  id 943   "Aku tak paham apa yg netizen ni semua tak
+            paham. Korg tak reti mengira ke?"                Neutral
+  id 1656  "semua muka dibayar"                              Neutral
+
+-------------------------------------------------------------------------------
+R-S8  OFF-TOPIC COMMENTS
+-------------------------------------------------------------------------------
+A comment that is off topic and carries no discernible opinion toward the
+program receives General as its aspect and Neutral as its sentiment.
+
+VERIFIED EXAMPLES
+  id 437   "ha ha ha"                                        General, Neutral
+  id 31    "Alhamdulillah. Terimakasih Allah kerana
+            Malaysia diberikan keamanan."                    General, Neutral
+
+
+===============================================================================
+PART 6: DEFENDING A REQUIREMENT IS NOT NEGATIVE
+===============================================================================
+
+A recurring difficulty is the comment that criticises other people while
+supporting a programme requirement. Such comments read as hostile but express
+approval or acceptance of the aspect.
+
+VERIFIED EXAMPLES
+  id 114   "yg ni aq sokong.bayar saman tu"                  Eligibility, Positive
+  id 877   "benda ni susah kepada yang tak ikut undang je"   Eligibility, Positive
+  id 2150  "Bayar jela saman tu.. simple"                    Eligibility, Neutral
+  id 2156  "Kalau dah ada saman tu maknanya kita dah langgar
+            undang undang. Jangan politikkan hal saman.
+            PH perintah ka PN perintah ka saman tetap
+            kena bayar."                                     Eligibility, Neutral
+
+Comment id 2156 is instructive. It names two political coalitions, which on a
+first reading suggests Government Trust. Its substance, however, is a refusal to
+politicise the summons requirement and an affirmation that the requirement
+stands. Under R-A1 it is Eligibility, and its matter-of-fact tone makes it
+Neutral rather than Negative.
+
+The presence of a party name alone does not make a comment Government Trust.
+
+
+===============================================================================
+PART 7: EXCLUSION CRITERIA
+===============================================================================
+
+A comment is removed from the dataset rather than labeled when any of the
+following applies.
+
+  - The text is unintelligible or consists only of characters that carry no
+    interpretable content
+  - Neither the aspect category nor the sentiment polarity can be determined
+    from the text with reasonable confidence
+  - The comment is a duplicate of another comment already in the dataset
+
+Forty-nine comments were removed on these grounds during verification, reducing
+the filtered corpus of 3,048 comments to the final labeled dataset of 2,999.
+
+A comment is NOT removed merely for being off topic. Off-topic comments are
+retained and labeled General and Neutral under R-S8, because they are part of
+the real distribution of comments the deployed model will encounter.
+
+
+===============================================================================
+PART 8: ANNOTATION PROCEDURE
+===============================================================================
+
+Step 1  Pre-labeling
+        The filtered corpus was pre-labeled by a large language model. The
+        guidelines in this manual were supplied in the prompt so that the
+        generated labels followed the same rules applied by the annotator.
+        Each comment received one aspect label and one sentiment label.
+        Pre-labeling served only as a starting point and was never treated as
+        a final label.
+
+Step 2  Human verification
+        Every pre-labeled comment was reviewed manually against this manual.
+        Verification covered the entire corpus, not a sample. Where a label did
+        not follow the guidelines it was replaced, and the change was recorded
+        in a verification worksheet.
+
+Step 3  Recording
+        The verification worksheet retains, for every comment, the original
+        pre-label for both dimensions, the label assigned by the annotator for
+        both dimensions, and a flag indicating whether a correction was made.
+        The correction flag is computed by comparison rather than entered by
+        hand, so it cannot disagree with the labels it summarises.
+
+
+===============================================================================
+PART 9: QUALITY RECORD
+===============================================================================
+
+Corpus size after filtering            3,048 comments
+Comments removed during verification      49 comments
+Final labeled dataset                  2,999 comments
+
+Comments requiring at least one label correction   2,084  (69.5 percent)
+
+The correction rate is high because pre-labeling was carried out under the
+earlier four category framework. Every comment subsequently assigned to
+Government Trust is therefore counted as a correction, whether or not the
+original label was reasonable at the time it was produced.
+
+The verification worksheet is retained and can be produced on request. It
+contains all 2,999 rows with both sets of labels side by side.
+
+FINAL LABEL DISTRIBUTION
+
+  Aspect              Negative   Neutral   Positive    Total
+  Government Trust         812        12         87      911
+  Adequacy                 526       143         62      731
+  Eligibility              388       282         38      708
+  Usage Process            182       144         10      336
+  General                  119       187          7      313
+  TOTAL                   2027       768        204     2999
+
+
+===============================================================================
+PART 10: KNOWN LIMITATIONS
+===============================================================================
+
+10.1 Single annotator
+All labels were assigned by one annotator working from this manual. No second
+annotator was available, so inter-annotator agreement could not be measured.
+Label consistency rests on the written guidelines and on the verification
+record rather than on an agreement statistic.
+
+10.2 Judgement-dependent boundaries
+Two boundaries depend most heavily on annotator judgement. The first is the
+separation of Government Trust from General, which turns on whether a political
+target is present or merely implied under R-A2. The second is the treatment of
+sarcasm under R-S1, which requires reading intent rather than wording.
+
+10.3 Sparse combinations
+Two combinations of aspect and sentiment are very small in the final dataset.
+Government Trust with Neutral contains 12 comments and General with Positive
+contains 7. Conclusions should not be drawn from either cell.
+
+
+===============================================================================
+PART 11: MAPPING TO TABLE 4.5 OF THE THESIS
+===============================================================================
+
+  Table 4.5 guideline                      Rule in this manual
+  --------------------------------------   -------------------------------
+   1  Sarcasm labeled by true meaning      R-S1
+   2  Indirect complaints are Negative     R-S2
+   3  Positive only for genuine support    R-S3
+   4  Questions are not automatically      R-S4
+      Neutral
+   5  Eligibility is WHO, Usage Process    R-A5, with R-A1 for overlap
+      is HOW
+   6  Definitions of Adequacy, Government  Part 2.3, Part 2.4, Part 2.5
+      Trust and General
+   7  Dominant aspect rule                 R-A1
+   8  Short comments are not defaulted     R-S5
+      to Neutral
+   9  Off-topic comments are General       R-S8
+      and Neutral
+  10  Praise for opposition figures is     R-S6
+      Negative
+  11  Target outside the program is        R-A4 for the aspect,
+      Neutral                              R-S7 for the sentiment
+
+Rules R-A2 and R-A3 are elaborations of guideline 6 that were applied
+consistently during annotation. They are stated separately here because they
+resolve the boundary cases that arise most frequently in practice.
+
+===============================================================================
+END OF MANUAL
+===============================================================================

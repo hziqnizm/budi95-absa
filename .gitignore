@@ -1,0 +1,18 @@
+# Secrets and local settings
+.env
+
+# Database, model weights and scraped files with personal data
+instance/
+model/
+data/scraped/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Written by the training notebook
+notebooks/*.pt
+notebooks/saved_model/
