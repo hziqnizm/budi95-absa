@@ -68,9 +68,8 @@ def _findings(report):
         if not heading.startswith("KEY ISSUE"):
             story.append(base.subsection(HEADINGS[heading], f"{label} {body}"))
             continue
-        if not issues:
-            story.append(base.text(HEADINGS[heading], base.HEADING_2))
+        above = [] if issues else [base.text(HEADINGS[heading], base.HEADING_2)]
         title = f"{'abc'[issues]}) {label.title() or heading.title()}"
-        story.append(base.subsection(title, body, base.HEADING_3))
+        story.append(base.subsection(title, body, base.HEADING_3, above))
         issues = min(issues + 1, 2)
     return story

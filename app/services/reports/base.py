@@ -90,8 +90,9 @@ def section(title):
     return [text(title, HEADING_1), _rule(0.5, BORDER, 10)]
 
 
-def subsection(title, body, style=HEADING_2):
-    return KeepTogether([text(title, style), text(body, BODY), Spacer(1, 0.3 * cm)])
+def subsection(title, body, style=HEADING_2, above=()):
+    """`above` holds headings that must stay on the same page as this subsection."""
+    return KeepTogether([*above, text(title, style), text(body, BODY), Spacer(1, 0.3 * cm)])
 
 
 def table(rows, widths):

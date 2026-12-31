@@ -6,7 +6,7 @@ from PIL import Image
 from pypdf import PdfReader
 
 from app.services.reports.base import split_sections
-from tests.conftest import ROWS, upload
+from tests.conftest import ANALYSIS_REPORT, ROWS, upload
 
 
 def pdf_text(response):
@@ -35,6 +35,16 @@ def test_pdf_export_with_ai_report(officer, gemini):
         "The quota is < 300 litres & too small.", "3.5 Analyst Note Based on social media.",
     ):
         assert expected in text
+
+
+def test_key_issues_heading_stays_with_the_first_issue(officer, gemini, monkeypatch):
+    long_issue = "Many people say the quota is too small. " * 60
+    report = ANALYSIS_REPORT.replace("The quota is < 300 litres & too small.", long_issue)
+    monkeypatch.setattr("app.services.narrative.write_report", lambda prompt: report)
+    upload(officer, *ROWS)
+    pages = PdfReader(io.BytesIO(officer.get("/export/pdf/1").data)).pages[2:]
+    page = next(p.extract_text() for p in pages if "Key Issues" in p.extract_text())
+    assert "a) Adequacy" in page
 
 
 def test_pdf_export_without_ai_report(officer):
