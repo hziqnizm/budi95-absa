@@ -12,8 +12,7 @@ csrf = CSRFProtect()
 
 @login_manager.user_loader
 def load_user(user_id):
-    officer = db.session.get(Officer, int(user_id))
-    return officer if officer and officer.is_active else None
+    return db.session.get(Officer, int(user_id))
 
 
 def create_app(overrides=None):
